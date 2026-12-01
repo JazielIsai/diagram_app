@@ -1,28 +1,26 @@
-import { ReactFlowProvider } from 'react-flow-renderer';
-import {CanvasDiagram} from "./components/CanvasDiagram";
-import {DataDiagram} from "./components/DataDiagram";
-import {Header} from "./components/Header";
+import { useEffect } from 'react';
+import { ReactFlowProvider } from '@xyflow/react';
+import { Editor } from './components/Editor';
+import { Landing } from './components/Landing';
+import { usePath } from './router';
+import { track } from './helpers/analytics';
 
 function App() {
+    const path = usePath();
 
-  return (
-      <ReactFlowProvider>
-        <div className="">
-          <Header />
-          <div className='container mt-5'>
-            <div className='row'>
-              <div className='col-4'>
-                <DataDiagram />
-              </div>
-              <div className='col-8'>
-                <CanvasDiagram />
-              </div>
-            </div>
-          </div>
-        </div>
-      </ReactFlowProvider>
+    useEffect(() => {
+        track('page_view');
+    }, [path]);
 
-);
+    if (path.startsWith('/editor')) {
+        return (
+            <ReactFlowProvider>
+                <Editor />
+            </ReactFlowProvider>
+        );
+    }
+
+    return <Landing />;
 }
 
 export default App;

@@ -1,0 +1,123 @@
+# Publicar en diagrama.isai-dev.com
+
+Son 4 pasos: crear los enlaces de donación, ponerlos en `.env`, generar el paquete y subirlo a Hostinger.
+
+---
+
+## 1. Crear los enlaces de donación
+
+### PayPal (PayPal.me)
+
+1. Entra a <https://www.paypal.com/paypalme> con tu cuenta de PayPal.
+2. Pulsa **Crear tu enlace** (o **Get started**) y elige un nombre, por ejemplo `isaidev`.
+3. Tu enlace quedará así: `https://paypal.me/isaidev`.
+
+> Quien done podrá escribir el monto que quiera. Si quieres sugerir una cantidad, puedes usar
+> `https://paypal.me/isaidev/50` (50 en tu moneda), pero es mejor dejarlo libre.
+
+### Mercado Pago (Link de pago)
+
+1. Abre la app o la web de Mercado Pago → **Cobrar** → **Link de pago**.
+2. Ponle un título como *"Apoya Diagramas ♥"*.
+3. Si te deja **que el cliente elija el monto**, actívalo. Si te pide un monto fijo,
+   pon una cantidad pequeña (por ejemplo $50 MXN).
+4. Copia el enlace que te da, algo como `https://mpago.la/xxxxxx` o `https://link.mercadopago.com.mx/...`.
+
+> Las opciones exactas cambian según el país y la versión de la app. Lo único que necesitamos
+> es **un enlace que se pueda abrir en el navegador**.
+
+---
+
+## 2. Poner los enlaces en `.env`
+
+Abre el archivo `.env` en la raíz del proyecto y pega tus enlaces:
+
+```bash
+REACT_APP_PAYPAL_URL=https://paypal.me/isaidev
+REACT_APP_MERCADOPAGO_URL=https://mpago.la/xxxxxx
+```
+
+- Si pones los dos, el botón **♥ Apoyar** deja elegir entre PayPal y Mercado Pago.
+- Si pones solo uno, el botón abre ese directamente.
+- Estos valores se incluyen al compilar: **si los cambias, vuelve a hacer el paso 3**.
+
+---
+
+## 3. Generar el paquete
+
+```bash
+npm run hostinger
+```
+
+Esto compila la app y crea **`diagrama-hostinger.zip`** en la raíz del proyecto.
+Ya incluye el archivo `.htaccess`, necesario para que `/editor` funcione en Hostinger.
+
+---
+
+## 4. Subirlo a Hostinger
+
+### Primera vez: crear el subdominio
+
+1. Entra a **hPanel** → **Sitios web** → elige `isai-dev.com` → **Dominios** → **Subdominios**.
+2. Crea el subdominio `diagrama`. Hostinger creará una carpeta para él, normalmente
+   `public_html/diagrama` (anota la ruta que te muestre).
+
+### Subir los archivos
+
+1. En hPanel abre **Administrador de archivos** y entra a la carpeta del subdominio.
+2. Si hay archivos de prueba (como `default.php` o `index.html` de Hostinger), bórralos.
+3. Sube `diagrama-hostinger.zip`, haz clic derecho → **Extraer** y extráelo **en esa misma carpeta**
+   (no en una subcarpeta). Debe quedar así:
+
+   ```
+   public_html/diagrama/
+   ├── .htaccess
+   ├── api/          ← estadísticas (PHP)
+   ├── index.html
+   ├── robots.txt
+   ├── sitemap.xml
+   └── static/
+   ```
+
+4. Borra el `.zip` del servidor.
+
+> `.htaccess` empieza con punto y a veces está oculto. Si no lo ves, activa
+> **Mostrar archivos ocultos** en la configuración del administrador de archivos.
+
+### Activar HTTPS (candado)
+
+1. hPanel → **Seguridad** → **SSL** → instala el certificado gratuito para `diagrama.isai-dev.com`.
+2. Cuando esté activo, activa **Forzar HTTPS** para ese dominio.
+
+El SSL puede tardar unos minutos (a veces hasta unas horas) en activarse para un subdominio nuevo.
+
+---
+
+## Comprobar que todo funciona
+
+- <https://diagrama.isai-dev.com> → página de inicio.
+- <https://diagrama.isai-dev.com/editor> → el editor. **Recarga la página aquí**: si sale un 404,
+  falta el `.htaccess` o quedó en otra carpeta.
+- Botón **♥ Apoyar** → debe abrir PayPal / Mercado Pago.
+
+## Estadísticas de visitas
+
+Abre **<https://diagrama.isai-dev.com/api/stats.php>** y entra con la contraseña de
+`public/api/config.php`. Verás visitantes, páginas vistas, quién usó el editor, imágenes descargadas,
+plantillas más usadas, de dónde llegan, dispositivos y clics en donar (7, 30 o 90 días).
+
+- Para **cambiar la contraseña**, edita `public/api/config.php` (local) y vuelve a generar el `.zip`,
+  o edita `api/config.php` directamente en el administrador de archivos de Hostinger.
+- `config.php` no se sube a git (está en `.gitignore`), pero **sí va dentro del .zip**.
+- Los datos se guardan en `api/data/analytics.sqlite`, que nadie puede descargar desde el navegador.
+- En desarrollo (`npm start`) no se registra nada; solo cuenta en el sitio publicado.
+- Requiere PHP 8 con SQLite (viene activado por defecto en Hostinger).
+
+## Actualizar la app más adelante
+
+1. `npm run hostinger`
+2. En el administrador de archivos, borra la carpeta `static/` vieja y sube y extrae el nuevo `.zip`
+   (reemplaza los archivos).
+3. ⚠️ **Nunca borres la carpeta `api/data/`**: ahí están tus estadísticas.
+
+Los diagramas de tus usuarios **no se pierden** al actualizar: están guardados en su navegador.

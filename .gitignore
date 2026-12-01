@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+diagrama-hostinger.zip
+
+# Estadísticas: contraseña y base de datos (nunca a git)
+public/api/config.php
+public/api/data/*.sqlite*

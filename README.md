@@ -1,2 +1,46 @@
-# Generete a Diagram 
-Se puede generar diagramas conceptuales
+# Diagramas
+
+Aplicación web para crear **diagramas de flujo, mapas conceptuales y workflows** directamente en el navegador.
+
+## Funciones
+
+- 5 formas: Proceso, Decisión, Inicio/Fin, Concepto y Nota, con 8 colores.
+- Crear nodos con doble clic en el lienzo, con los botones o arrastrándolos desde la barra.
+- Editar el texto con doble clic; redimensionar los nodos seleccionados.
+- Conectar arrastrando desde los puntos del borde; texto, tipo de línea, flecha, punteado y animación en cada conexión.
+- Deshacer / rehacer, duplicar y borrar (con atajos de teclado).
+- Galería con 8 plantillas: flujo de trabajo, mapa conceptual, mapa mental, organigrama, ciclo PDCA, inicio de sesión, etapas de proyecto y análisis FODA.
+- Autoguardado en el navegador, guardar/abrir `.json` y exportar a PNG.
+
+## Atajos
+
+| Acción | Atajo |
+| --- | --- |
+| Deshacer / Rehacer | `Ctrl+Z` / `Ctrl+Shift+Z` (o `Ctrl+Y`) |
+| Duplicar selección | `Ctrl+D` |
+| Borrar | `Supr` / `Retroceso` |
+| Selección múltiple | `Shift` + arrastrar |
+
+## Páginas
+
+- `/` — página de inicio (presentación, plantillas y sección para apoyar el proyecto).
+- `/editor` — el editor. `/editor?plantilla=mindMap` abre directamente una plantilla.
+
+## Donaciones y publicación
+
+Los botones de donación usan PayPal y Mercado Pago (`REACT_APP_PAYPAL_URL` y `REACT_APP_MERCADOPAGO_URL` en `.env`).
+La guía completa para crear los enlaces y publicar en Hostinger está en **[DESPLIEGUE.md](DESPLIEGUE.md)**.
+
+```bash
+npm run hostinger   # genera diagrama-hostinger.zip listo para subir
+```
+
+## Desarrollo
+
+```bash
+npm install
+npm start      # http://localhost:3000
+npm run build
+```
+
+Hecho con React y [React Flow](https://reactflow.dev) (`@xyflow/react`).
