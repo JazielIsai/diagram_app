@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { Editor } from './components/Editor';
 import { Landing } from './components/Landing';
+import { Privacy } from './components/Privacy';
 import { usePath } from './router';
 import { track } from './helpers/analytics';
 
@@ -19,6 +20,8 @@ function App() {
             </ReactFlowProvider>
         );
     }
+
+    if (path.startsWith('/privacidad')) return <Privacy />;
 
     return <Landing />;
 }

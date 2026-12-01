@@ -18,6 +18,7 @@ import { PropertiesPanel } from './PropertiesPanel';
 import { TemplateGallery } from './TemplateGallery';
 import { EditorContext } from './EditorContext';
 import { useHistory } from '../hooks/useHistory';
+import { IS_TOUCH, useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
 import { COLORS, createNode, DEFAULT_EDGE_OPTIONS, SHAPES, uid } from '../helpers/shapes';
 import { TEMPLATES } from '../helpers/templates';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
@@ -29,6 +30,27 @@ const SHAPE_MIME = 'application/x-diagram-shape';
 
 const isTyping = (el) =>
     el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+
+// Busca un lugar libre cerca de `center` (en espiral) para que el nodo nuevo no tape a otro.
+const SPIRAL = [[0, 0], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [2, 0], [0, -2], [-2, 0]];
+const findFreeSpot = (center, size, nodes) => {
+    const gap = 30;
+    const overlaps = (cx, cy) =>
+        nodes.some((n) => {
+            const w = n.measured?.width ?? n.width ?? 150;
+            const h = n.measured?.height ?? n.height ?? 60;
+            return (
+                Math.abs(cx - (n.position.x + w / 2)) < (w + size.width) / 2 + gap / 2 &&
+                Math.abs(cy - (n.position.y + h / 2)) < (h + size.height) / 2 + gap / 2
+            );
+        });
+    for (const [dx, dy] of SPIRAL) {
+        const cx = center.x + dx * (size.width + gap);
+        const cy = center.y + dy * (size.height + gap);
+        if (!overlaps(cx, cy)) return { x: cx, y: cy };
+    }
+    return { x: center.x + 24, y: center.y + 24 };
+};
 
 export const Editor = () => {
     const initial = useMemo(loadSaved, []);
@@ -76,17 +98,19 @@ export const Editor = () => {
         (shape) => {
             const rect = wrapperRef.current.getBoundingClientRect();
             const center = rf.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-            // Pequeño desplazamiento para que los nodos nuevos no queden exactamente encimados.
-            const offset = (rf.getNodes().length % 6) * 24;
-            addNodeAt(shape, { x: center.x + offset, y: center.y + offset });
+            addNodeAt(shape, findFreeSpot(center, SHAPES[shape] ?? SHAPES.process, rf.getNodes()));
         },
         [rf, addNodeAt],
     );
 
-    const onPaneDoubleClick = (e) => {
+    const addNodeAtPointer = (e) => {
         if (!e.target.classList?.contains('react-flow__pane')) return;
         addNodeAt('process', rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }));
     };
+    const onPaneDoubleClick = (e) => {
+        if (!wasRecentDoubleTap()) addNodeAtPointer(e);
+    };
+    const onPaneDoubleTap = useDoubleTap(addNodeAtPointer);
 
     const onDragOver = (e) => {
         if (e.dataTransfer.types.includes(SHAPE_MIME)) {
@@ -309,6 +333,7 @@ export const Editor = () => {
                         className="canvas"
                         ref={wrapperRef}
                         onDoubleClick={onPaneDoubleClick}
+                        onPointerUp={onPaneDoubleTap}
                         onDragOver={onDragOver}
                         onDrop={onDrop}
                     >
@@ -343,8 +368,17 @@ export const Editor = () => {
 
                         {nodes.length === 0 && (
                             <div className="empty">
-                                <p><b>Haz doble clic</b> en cualquier lugar para crear tu primer nodo,</p>
-                                <p>arrastra una forma desde la barra superior, o empieza con una plantilla.</p>
+                                {IS_TOUCH ? (
+                                    <p>
+                                        <b>Toca dos veces</b> el lienzo o usa los botones de arriba para crear un
+                                        nodo, o empieza con una plantilla.
+                                    </p>
+                                ) : (
+                                    <>
+                                        <p><b>Haz doble clic</b> en cualquier lugar para crear tu primer nodo,</p>
+                                        <p>arrastra una forma desde la barra superior, o empieza con una plantilla.</p>
+                                    </>
+                                )}
                                 <div className="empty__actions">
                                     <button className="btn btn--primary" onClick={() => setGalleryOpen(true)}>
                                         Ver plantillas

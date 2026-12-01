@@ -45,6 +45,19 @@ if ($config && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $loggedIn = !empty($_SESSION['stats_ok']);
 
+// Respaldo: descarga una copia consistente de la base de datos (solo con sesión iniciada).
+if ($config && $loggedIn && isset($_GET['respaldo'])) {
+    $tmp = tempnam(sys_get_temp_dir(), 'stats');
+    @unlink($tmp);
+    db()->exec('VACUUM INTO ' . db()->quote($tmp)); // copia segura aunque haya visitas escribiendo
+    header('Content-Type: application/vnd.sqlite3');
+    header('Content-Disposition: attachment; filename="estadisticas-' . date('Y-m-d') . '.sqlite"');
+    header('Content-Length: ' . filesize($tmp));
+    readfile($tmp);
+    unlink($tmp);
+    exit;
+}
+
 // ---------- Datos ----------
 $ranges = [7 => '7 días', 30 => '30 días', 90 => '90 días'];
 $range = (int) ($_GET['dias'] ?? 30);
@@ -221,6 +234,7 @@ $shortDate = static function (string $d): string {
         <a href="?dias=<?= $days ?>" <?= $days === $range ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
       <?php endforeach; ?>
     </nav>
+    <a class="link" href="?respaldo=1">Descargar respaldo</a>
     <a class="link" href="?salir=1">Cerrar sesión</a>
   </header>
 

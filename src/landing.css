@@ -25,7 +25,7 @@ a.btn { text-decoration: none; }
   border-bottom: 1px solid var(--border);
 }
 .lnav__inner { display: flex; align-items: center; gap: 24px; height: 60px; }
-.lnav__brand { font-weight: 700; font-size: 18px; text-decoration: none; }
+.lnav__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
 .lnav__links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
 .lnav__links a { text-decoration: none; color: var(--muted); }
 .lnav__links a:hover { color: var(--text); }
@@ -152,3 +152,25 @@ a.btn { text-decoration: none; }
   .lfooter__inner { flex-direction: column; gap: 10px; }
   .lfooter .lnav__links { display: flex; margin: 0; }
 }
+
+/* Privacidad */
+.privacy { max-width: 760px; padding-top: 56px; padding-bottom: 64px; }
+.privacy h1 { font-size: clamp(30px, 4vw, 40px); letter-spacing: -0.02em; }
+.privacy__lead { font-size: 18px; color: var(--muted); margin: 14px 0 8px; }
+.privacy section { margin-top: 36px; }
+.privacy h2 { font-size: 20px; margin-bottom: 10px; }
+.privacy p, .privacy li { color: #334155; }
+.privacy ul { padding-left: 22px; margin: 8px 0; }
+.privacy li { margin: 6px 0; }
+.privacy a:not(.btn) { color: var(--primary); }
+.privacy__muted { color: var(--muted) !important; font-size: 14px; }
+.privacy__toggle {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 18px 0 8px; padding: 16px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+}
+.privacy__toggle input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); }
+.privacy__toggle span { display: flex; flex-direction: column; gap: 2px; }
+.privacy__toggle small { color: var(--muted); font-size: 13px; }
+.privacy__status { padding: 14px 16px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; }
+.lfooter .lnav__links { flex-wrap: wrap; }

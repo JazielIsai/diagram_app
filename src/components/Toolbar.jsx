@@ -38,7 +38,7 @@ export const Toolbar = ({
     return (
         <header className="toolbar">
             <h1 className="toolbar__title">
-                <Link to="/" title="Ir a la página de inicio">Diagramas</Link>
+                <Link to="/" title="Ir a la página de inicio"><img src="/favicon.svg" alt="" width="24" height="24" /><span className="btn__text">Diagramas</span></Link>
             </h1>
 
             <div className="toolbar__group" role="group" aria-label="Formas">

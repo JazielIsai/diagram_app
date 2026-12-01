@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { Handle, NodeResizer, Position, useReactFlow } from '@xyflow/react';
 import { COLORS } from '../helpers/shapes';
 import { useEditor } from './EditorContext';
+import { useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
 
 const HANDLES = [
     { id: 't', position: Position.Top },
@@ -28,6 +29,7 @@ function ShapeNode({ id, data, selected }) {
         setDraft(data.label);
         setEditing(true);
     };
+    const onDoubleTap = useDoubleTap(() => !editing && startEditing());
 
     const commit = () => {
         setEditing(false);
@@ -51,7 +53,8 @@ function ShapeNode({ id, data, selected }) {
         <div
             className={`shape shape--${shape}`}
             style={{ '--fill': color.fill, '--stroke': color.stroke }}
-            onDoubleClick={startEditing}
+            onDoubleClick={() => !wasRecentDoubleTap() && startEditing()}
+            onPointerUp={onDoubleTap}
         >
             <NodeResizer isVisible={Boolean(selected)} minWidth={60} minHeight={36} onResizeStart={snapshot} />
 

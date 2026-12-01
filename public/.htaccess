@@ -13,9 +13,13 @@ RewriteRule ^ index.html [QSA,L]
   <FilesMatch "^index\.html$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
-  # Los archivos de /static llevan un hash en el nombre: se pueden guardar un año.
-  <FilesMatch "\.(js|css|woff2?|png|svg|jpg)$">
+  # JS y CSS (solo existen en /static, con un hash en el nombre): se pueden guardar un año.
+  <FilesMatch "\.(js|css|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Íconos e imágenes conservan su nombre al actualizarse: una semana.
+  <FilesMatch "\.(png|svg|ico|jpg|webp)$">
+    Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>
 

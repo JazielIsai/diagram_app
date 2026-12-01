@@ -5,8 +5,27 @@ const ENDPOINT =
     process.env.REACT_APP_ANALYTICS_URL ?? (process.env.NODE_ENV === 'production' ? '/api/track.php' : '');
 
 const VISITOR_KEY = 'diagram-app:visitor';
+const OPT_OUT_KEY = 'diagram-app:no-track';
 let fallbackId = null;
 let referrerSent = false;
+
+/** ¿El usuario pidió no contar sus visitas en este navegador? */
+export const isTrackingDisabled = () => {
+    try {
+        return localStorage.getItem(OPT_OUT_KEY) === '1';
+    } catch {
+        return false;
+    }
+};
+
+export const setTrackingDisabled = (disabled) => {
+    try {
+        if (disabled) localStorage.setItem(OPT_OUT_KEY, '1');
+        else localStorage.removeItem(OPT_OUT_KEY);
+    } catch {
+        // sin almacenamiento disponible: no hay nada que recordar
+    }
+};
 
 const randomId = () =>
     window.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
@@ -31,7 +50,7 @@ const visitorId = () => {
  * @param {string} [detail] p. ej. el nombre de la plantilla o el método de donación
  */
 export const track = (event, detail) => {
-    if (!ENDPOINT || navigator.doNotTrack === '1') return;
+    if (!ENDPOINT || navigator.doNotTrack === '1' || isTrackingDisabled()) return;
 
     const payload = { event, detail, path: window.location.pathname, visitor: visitorId() };
     // El sitio de origen (Google, Facebook…) solo tiene sentido en la primera página que se abre.

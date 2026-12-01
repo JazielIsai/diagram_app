@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { MarkerType } from '@xyflow/react';
 import { COLORS, EDGE_COLOR, SHAPES } from '../helpers/shapes';
+import { Link } from '../router';
+import { IS_TOUCH } from '../hooks/useDoubleTap';
 
 const EDGE_TYPES = {
     smoothstep: 'Escalonada',
@@ -8,7 +10,18 @@ const EDGE_TYPES = {
     straight: 'Recta',
 };
 
-const Shortcuts = () => (
+const TouchShortcuts = () => (
+    <div className="panel__section">
+        <h2 className="panel__title">Cómo usar</h2>
+        <ul className="panel__help">
+            <li><b>Toca dos veces</b> el lienzo para crear un nodo, o un nodo para editar su texto</li>
+            <li>Toca un nodo y <b>arrastra desde un punto azul</b> para conectar (o toca un punto y luego otro)</li>
+            <li>Toca un nodo o una conexión para cambiar color, texto o borrarlo</li>
+        </ul>
+    </div>
+);
+
+const Shortcuts = () => IS_TOUCH ? <TouchShortcuts /> : (
     <div className="panel__section">
         <h2 className="panel__title">Cómo usar</h2>
         <ul className="panel__help">
@@ -21,7 +34,10 @@ const Shortcuts = () => (
             <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> rehacer</li>
             <li><kbd>Ctrl</kbd>+<kbd>D</kbd>: duplicar selección</li>
         </ul>
-        <p className="panel__muted">Tu diagrama se guarda automáticamente en este navegador.</p>
+        <p className="panel__muted">
+            Tu diagrama se guarda automáticamente en este navegador y nunca se envía a ningún servidor.{' '}
+            <Link to="/privacidad">Privacidad</Link>
+        </p>
     </div>
 );
 
@@ -59,7 +75,7 @@ export const PropertiesPanel = ({
     const total = selectedNodes.length + selectedEdges.length;
     if (total === 0) {
         return (
-            <aside className="panel">
+            <aside className="panel panel--empty">
                 <Shortcuts />
             </aside>
         );

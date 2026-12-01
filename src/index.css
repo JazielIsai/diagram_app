@@ -325,3 +325,33 @@ a.btn { text-decoration: none; }
 .dialog .swal2-close { position: absolute; top: 8px; right: 8px; font-size: 28px; color: var(--muted); }
 .dialog .swal2-close:focus { box-shadow: none; }
 .dialog .swal2-close:focus-visible { outline: 2px solid var(--focus); }
+.toolbar__title a { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---------- Celular y pantallas táctiles ---------- */
+@media (max-width: 720px) {
+  /* Barra en una sola fila que se desliza horizontalmente */
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 8px 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+  .toolbar__group, .toolbar__title { flex-shrink: 0; }
+  .toolbar__group--end { margin-left: 0; }
+  .toolbar .btn { height: 36px; white-space: nowrap; }
+  .toolbar__title { margin: 0; }
+
+  .react-flow__minimap { display: none; }
+  .panel { max-height: 42%; }
+  .panel--empty { max-height: none; }
+  .panel--empty .panel__help { line-height: 1.5; }
+  .panel--empty .panel__help li { margin: 4px 0; }
+}
+
+@media (pointer: coarse) {
+  /* Puntos de conexión más grandes para el dedo */
+  .shape .react-flow__handle { width: 18px; height: 18px; }
+}

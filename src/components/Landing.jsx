@@ -4,6 +4,7 @@ import { TEMPLATES } from '../helpers/templates';
 import { Thumbnail } from './TemplateGallery';
 import { DonateButton, DonateOptions } from './DonateButton';
 import { DONATION_LINKS, REPO_URL } from '../config';
+import { SiteFooter, SiteNav } from './SiteLayout';
 
 const FEATURES = [
     { icon: '◆', title: 'Formas para todo', text: 'Procesos, decisiones, inicio/fin, conceptos y notas, en 8 colores.' },
@@ -31,17 +32,7 @@ export const Landing = () => {
 
     return (
         <div className="landing">
-            <nav className="lnav">
-                <div className="lcontainer lnav__inner">
-                    <Link to="/" className="lnav__brand">Diagramas</Link>
-                    <div className="lnav__links">
-                        <a href="#funciones">Funciones</a>
-                        <a href="#plantillas">Plantillas</a>
-                        <a href="#apoyar">Apoyar</a>
-                    </div>
-                    <Link to="/editor" className="btn btn--primary">Abrir editor</Link>
-                </div>
-            </nav>
+            <SiteNav />
 
             <header className="hero lcontainer">
                 <div className="hero__copy">
@@ -143,15 +134,7 @@ export const Landing = () => {
                 </div>
             </section>
 
-            <footer className="lfooter">
-                <div className="lcontainer lfooter__inner">
-                    <span>© {new Date().getFullYear()} Diagramas</span>
-                    <div className="lnav__links">
-                        <Link to="/editor">Editor</Link>
-                        <a href="#apoyar">Apoyar</a>
-                    </div>
-                </div>
-            </footer>
+            <SiteFooter />
         </div>
     );
 };
