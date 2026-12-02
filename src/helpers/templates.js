@@ -237,13 +237,20 @@ const foda = (() => {
     };
 })();
 
+export const TEMPLATE_NICHES = [
+    { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
+    { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
+    { id: 'negocios', label: 'Negocios', description: 'Procesos, equipos y atención al cliente.' },
+    { id: 'tecnologia', label: 'Tecnología', description: 'Flujos de aplicaciones y desarrollo.' },
+];
+
 export const TEMPLATES = {
-    workflow: { label: 'Flujo de trabajo', description: 'Proceso con una decisión Sí / No.', ...workflow },
-    conceptMap: { label: 'Mapa conceptual', description: 'Conceptos unidos por frases de enlace.', ...conceptMap },
-    mindMap: { label: 'Mapa mental', description: 'Lluvia de ideas alrededor de un tema central.', ...mindMap },
-    orgChart: { label: 'Organigrama', description: 'Estructura jerárquica de un equipo o empresa.', ...orgChart },
-    pdca: { label: 'Ciclo PDCA', description: 'Ciclo de mejora continua en 4 pasos.', ...pdca },
-    login: { label: 'Inicio de sesión', description: 'Flujo de una app con validación y 2 pasos.', ...login },
-    project: { label: 'Etapas de proyecto', description: 'Fases en línea de tiempo con notas.', ...project },
-    foda: { label: 'Análisis FODA', description: 'Fortalezas, oportunidades, debilidades y amenazas.', ...foda },
+    conceptMap: { niche: 'educacion', label: 'Mapa conceptual', description: 'Conceptos unidos por frases de enlace.', ...conceptMap },
+    mindMap: { niche: 'educacion', label: 'Mapa mental', description: 'Lluvia de ideas alrededor de un tema central.', ...mindMap },
+    workflow: { niche: 'proyectos', label: 'Flujo de trabajo', description: 'Proceso con una decisión Sí / No.', ...workflow },
+    project: { niche: 'proyectos', label: 'Etapas de proyecto', description: 'Fases en línea de tiempo con notas.', ...project },
+    orgChart: { niche: 'negocios', label: 'Organigrama', description: 'Estructura jerárquica de un equipo o empresa.', ...orgChart },
+    pdca: { niche: 'negocios', label: 'Ciclo PDCA', description: 'Ciclo de mejora continua en 4 pasos.', ...pdca },
+    foda: { niche: 'negocios', label: 'Análisis FODA', description: 'Fortalezas, oportunidades, debilidades y amenazas.', ...foda },
+    login: { niche: 'tecnologia', label: 'Inicio de sesión', description: 'Flujo de una app con validación y 2 pasos.', ...login },
 };

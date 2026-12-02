@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES } from './templates';
+import { TEMPLATE_NICHES, TEMPLATES } from './templates';
 import { COLORS, SHAPES } from './shapes';
 
 const HANDLE_IDS = ['t', 'r', 'b', 'l'];
@@ -8,6 +8,7 @@ describe.each(Object.entries(TEMPLATES))('plantilla %s', (key, t) => {
     it('tiene nombre y descripción para la galería', () => {
         expect(t.label).toBeTruthy();
         expect(t.description).toBeTruthy();
+        expect(TEMPLATE_NICHES.some((niche) => niche.id === t.niche)).toBe(true);
         expect(t.nodes.length).toBeGreaterThan(0);
     });
 

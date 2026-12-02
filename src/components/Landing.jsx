@@ -1,6 +1,6 @@
 import '../landing.css';
 import { Link } from '../router';
-import { TEMPLATES } from '../helpers/templates';
+import { TEMPLATE_NICHES, TEMPLATES } from '../helpers/templates';
 import { Thumbnail } from './TemplateGallery';
 import { DonateButton, DonateOptions } from './DonateButton';
 import { DONATION_LINKS, REPO_URL } from '../config';
@@ -72,15 +72,28 @@ export const Landing = () => {
                 <div className="lcontainer">
                     <h2>Empieza con una plantilla</h2>
                     <p className="lsection__lead">Haz clic en cualquiera para abrirla en el editor.</p>
-                    <div className="ltemplates">
-                        {Object.entries(TEMPLATES).map(([key, t]) => (
-                            <Link key={key} to={`/editor?plantilla=${key}`} className="gallery__card">
-                                <Thumbnail nodes={t.nodes} edges={t.edges} />
-                                <span className="gallery__name">{t.label}</span>
-                                <span className="gallery__desc">{t.description}</span>
-                            </Link>
+                    <nav className="niche-links" aria-label="Ir a un nicho">
+                        {TEMPLATE_NICHES.map((niche) => (
+                            <a key={niche.id} href={`#plantillas-${niche.id}`}>{niche.label}</a>
                         ))}
-                    </div>
+                    </nav>
+                    {TEMPLATE_NICHES.map((niche) => (
+                        <div className="lniche" id={`plantillas-${niche.id}`} key={niche.id}>
+                            <div className="lniche__heading">
+                                <h3>{niche.label}</h3>
+                                <p>{niche.description}</p>
+                            </div>
+                            <div className="ltemplates">
+                                {Object.entries(TEMPLATES).filter(([, t]) => t.niche === niche.id).map(([key, t]) => (
+                                    <Link key={key} to={`/editor?plantilla=${key}`} className="gallery__card">
+                                        <Thumbnail nodes={t.nodes} edges={t.edges} />
+                                        <span className="gallery__name">{t.label}</span>
+                                        <span className="gallery__desc">{t.description}</span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </section>
 

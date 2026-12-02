@@ -253,6 +253,12 @@ kbd {
   gap: 14px;
   padding: 20px;
 }
+.gallery-section { border-top: 1px solid var(--border); }
+.gallery-section h3 { margin: 18px 20px 0; font-size: 16px; scroll-margin-top: 74px; }
+.gallery-section .gallery { padding-top: 14px; }
+.gallery-niches { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px 0; }
+.gallery-niches a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 12px; text-decoration: none; }
+.gallery-niches a:hover, .gallery-niches a:focus-visible { border-color: var(--focus); color: var(--primary); }
 .gallery__card {
   display: flex;
   flex-direction: column;

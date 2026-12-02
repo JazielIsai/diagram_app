@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { COLORS, EDGE_COLOR } from '../helpers/shapes';
-import { TEMPLATES } from '../helpers/templates';
+import { TEMPLATE_NICHES, TEMPLATES } from '../helpers/templates';
 
 // Dibuja una vista previa simplificada de la plantilla en SVG.
 export const Thumbnail = ({ nodes, edges, showLabels = false }) => {
@@ -84,11 +84,6 @@ export const TemplateGallery = ({ open, onClose, onSelect }) => {
 
     if (!open) return null;
 
-    const items = [
-        ['blank', { label: 'En blanco', description: 'Empieza desde cero.', nodes: [], edges: [] }],
-        ...Object.entries(TEMPLATES),
-    ];
-
     return (
         <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
             <div className="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
@@ -96,13 +91,32 @@ export const TemplateGallery = ({ open, onClose, onSelect }) => {
                     <h2 id="gallery-title">Elige una plantilla</h2>
                     <button className="btn" onClick={onClose} aria-label="Cerrar">✕</button>
                 </div>
-                <div className="gallery">
-                    {items.map(([key, t]) => (
-                        <button key={key} className="gallery__card" onClick={() => onSelect(key)}>
-                            <Thumbnail nodes={t.nodes} edges={t.edges} />
-                            <span className="gallery__name">{t.label}</span>
-                            <span className="gallery__desc">{t.description}</span>
+                <div className="gallery-sections">
+                    <nav className="gallery-niches" aria-label="Ir a un nicho">
+                        {TEMPLATE_NICHES.map((niche) => (
+                            <a key={niche.id} href={`#gallery-${niche.id}`}>{niche.label}</a>
+                        ))}
+                    </nav>
+                    <div className="gallery">
+                        <button className="gallery__card" onClick={() => onSelect('blank')}>
+                            <Thumbnail nodes={[]} edges={[]} />
+                            <span className="gallery__name">En blanco</span>
+                            <span className="gallery__desc">Empieza desde cero.</span>
                         </button>
+                    </div>
+                    {TEMPLATE_NICHES.map((niche) => (
+                        <section className="gallery-section" key={niche.id} aria-labelledby={`gallery-${niche.id}`}>
+                            <h3 id={`gallery-${niche.id}`}>{niche.label}</h3>
+                            <div className="gallery">
+                                {Object.entries(TEMPLATES).filter(([, t]) => t.niche === niche.id).map(([key, t]) => (
+                                    <button key={key} className="gallery__card" onClick={() => onSelect(key)}>
+                                        <Thumbnail nodes={t.nodes} edges={t.edges} />
+                                        <span className="gallery__name">{t.label}</span>
+                                        <span className="gallery__desc">{t.description}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
                     ))}
                 </div>
             </div>
