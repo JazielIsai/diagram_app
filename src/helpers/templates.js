@@ -468,6 +468,26 @@ const historyTimeline = (() => {
     return { nodes, edges };
 })();
 
+const leadershipFeedback = {
+    nodes: [
+        centered('goal', 'terminal', 'Objetivo del equipo', 300, 0, 'purple'),
+        centered('listen', 'process', 'Escuchar al equipo', 300, 120, 'blue'),
+        centered('block', 'decision', '¿Hay un obstáculo?', 300, 270),
+        centered('support', 'process', 'Acordar apoyo', 20, 430, 'yellow'),
+        centered('delegate', 'process', 'Definir responsables', 580, 430, 'green'),
+        centered('follow', 'process', 'Revisar avances', 300, 580, 'blue'),
+        centered('feedback', 'terminal', 'Dar retroalimentación', 300, 700, 'green', { w: 200, h: 55 }),
+    ],
+    edges: [
+        edge('goal', 'listen'), edge('listen', 'block'),
+        edge('block', 'support', { sourceHandle: 'l', targetHandle: 't', label: 'Sí' }),
+        edge('block', 'delegate', { sourceHandle: 'r', targetHandle: 't', label: 'No' }),
+        edge('support', 'follow', { sourceHandle: 'b', targetHandle: 'l' }),
+        edge('delegate', 'follow', { sourceHandle: 'b', targetHandle: 'r' }),
+        edge('follow', 'feedback'),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -477,6 +497,7 @@ export const TEMPLATE_NICHES = [
     { id: 'arquitectura', label: 'Arquitectura', description: 'Etapas de diseño y revisión de proyectos.' },
     { id: 'dibujo', label: 'Dibujo', description: 'Ideas, bocetos y proceso creativo.' },
     { id: 'historia', label: 'Historia', description: 'Líneas del tiempo para completar con fuentes.' },
+    { id: 'liderazgo', label: 'Liderazgo', description: 'Conversaciones, acuerdos y seguimiento de equipos.' },
 ];
 
 export const TEMPLATES = {
@@ -500,4 +521,5 @@ export const TEMPLATES = {
     architectureProject: { niche: 'arquitectura', label: 'Proyecto arquitectónico', description: 'De las necesidades a la propuesta revisada.', ...architectureProject },
     drawingProcess: { niche: 'dibujo', label: 'Proceso de dibujo', description: 'De la idea al boceto y los detalles finales.', ...drawingProcess },
     historyTimeline: { niche: 'historia', label: 'Línea del tiempo histórica', description: 'Completa fechas, hechos y consecuencias.', ...historyTimeline },
+    leadershipFeedback: { niche: 'liderazgo', label: 'Seguimiento del equipo', description: 'Escucha, acuerda apoyos y revisa avances.', ...leadershipFeedback },
 };
