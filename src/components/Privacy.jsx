@@ -52,7 +52,7 @@ export const Privacy = () => (
                 <ul>
                     <li>Se guardan <b>solo en tu navegador</b> (almacenamiento local). <b>Nunca se envían</b> a nuestro servidor.</li>
                     <li>Si borras los datos de tu navegador o usas otro dispositivo, no los verás. Usa <b>Guardar (.json)</b> para respaldarlos.</li>
-                    <li>Las imágenes PNG que exportas se generan en tu propio equipo.</li>
+                    <li>Las imágenes PNG y los PDF que exportas se generan en tu propio equipo.</li>
                 </ul>
             </section>
 
@@ -60,7 +60,7 @@ export const Privacy = () => (
                 <h2>Estadísticas anónimas</h2>
                 <p>Para saber cuántas personas usan la app y qué mejorar, registramos:</p>
                 <ul>
-                    <li>Qué página se abrió y acciones generales: usar una plantilla, descargar una imagen, guardar o abrir un archivo, hacer clic en donar.</li>
+                    <li>Qué página se abrió y acciones generales: usar una plantilla, descargar una imagen o un PDF, guardar o abrir un archivo, hacer clic en donar.</li>
                     <li>Un <b>identificador aleatorio</b> creado en tu navegador (no está ligado a tu nombre ni a tu cuenta).</li>
                     <li>El tipo de dispositivo (móvil, tableta o escritorio).</li>
                     <li>Solo el dominio desde donde llegaste, por ejemplo «google.com».</li>

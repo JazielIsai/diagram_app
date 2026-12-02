@@ -8,6 +8,7 @@ const EVENTS = [
     'template'     => 'Plantillas usadas',
     'new_diagram'  => 'Diagramas nuevos',
     'export_png'   => 'Imágenes PNG descargadas',
+    'export_pdf'   => 'PDF descargados',
     'export_json'  => 'Diagramas guardados (.json)',
     'import_json'  => 'Diagramas abiertos (.json)',
     'donate_click' => 'Clics en donar',

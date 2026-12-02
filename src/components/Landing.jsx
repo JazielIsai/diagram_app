@@ -11,14 +11,14 @@ const FEATURES = [
     { icon: '↗', title: 'Conexiones con texto', text: 'Une ideas con frases como «formado por» o «Sí / No». Rectas, curvas o escalonadas.' },
     { icon: '▦', title: 'Plantillas listas', text: 'Mapas mentales, organigramas, FODA, PDCA y más para empezar en segundos.' },
     { icon: '✎', title: 'Escribe y se dibuja solo', text: 'Escribe una lista o un flujo con flechas y el diagrama se arma y se ordena automáticamente.' },
-    { icon: '⤓', title: 'Exporta y comparte', text: 'Descarga tu diagrama como imagen PNG o guárdalo en .json para seguir después.' },
+    { icon: '⤓', title: 'Exporta y comparte', text: 'Descarga tu diagrama en PNG o en PDF listo para imprimir, o guárdalo en .json para seguir después.' },
     { icon: '🔒', title: 'Privado y sin registro', text: 'Tus diagramas se guardan en tu navegador. Nada se sube a ningún servidor.' },
 ];
 
 const STEPS = [
     { title: 'Elige una plantilla', text: 'O empieza con el lienzo en blanco.' },
     { title: 'Escribe o edita', text: 'Escribe tus ideas como lista, o usa los botones ＋ para agregar nodos conectados.' },
-    { title: 'Descarga tu diagrama', text: 'En PNG para presentar o en .json para continuar.' },
+    { title: 'Descarga tu diagrama', text: 'En PNG para presentar, en PDF para imprimir o en .json para continuar.' },
 ];
 
 const SUPPORT = [
@@ -97,6 +97,7 @@ export const Landing = () => {
                 </ol>
                 <div className="center">
                     <Link to="/editor" className="btn btn--primary btn--lg">Abrir el editor gratis</Link>
+                    <p className="center__sub"><Link to="/guia">¿Primera vez? Lee la guía paso a paso →</Link></p>
                 </div>
             </section>
 

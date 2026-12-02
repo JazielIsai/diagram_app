@@ -3,6 +3,7 @@ import { MarkerType } from '@xyflow/react';
 import { COLORS, EDGE_COLOR, SHAPES } from '../helpers/shapes';
 import { Link } from '../router';
 import { IS_TOUCH } from '../hooks/useDoubleTap';
+import { GuideLink } from './SaveNotice';
 
 const EDGE_TYPES = {
     smoothstep: 'Escalonada',
@@ -20,6 +21,10 @@ const TouchShortcuts = () => (
             <li><b>✎ Escribir</b>: escribe una lista y se convierte en diagrama</li>
             <li>Toca un nodo o una conexión para cambiar color, texto o borrarlo</li>
         </ul>
+        <p className="panel__muted">
+            Se guarda solo en este celular. Usa <b>Guardar archivo</b> para no perderlo.{' '}
+            <GuideLink className="link">Ver guía</GuideLink>
+        </p>
     </div>
 );
 
@@ -41,8 +46,9 @@ const Shortcuts = () => IS_TOUCH ? <TouchShortcuts /> : (
             <li><kbd>Ctrl</kbd>+<kbd>D</kbd>: duplicar selección</li>
         </ul>
         <p className="panel__muted">
-            Tu diagrama se guarda automáticamente en este navegador y nunca se envía a ningún servidor.{' '}
-            <Link to="/privacidad">Privacidad</Link>
+            Se guarda solo en este navegador. Para seguir en otro momento o en otra computadora, usa{' '}
+            <b>Guardar archivo</b> y después <b>Abrir archivo</b>.{' '}
+            <GuideLink className="link">Ver guía</GuideLink> · <Link to="/privacidad">Privacidad</Link>
         </p>
     </div>
 );

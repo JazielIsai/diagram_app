@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { SHAPES } from '../helpers/shapes';
 import { Link } from '../router';
 import { DonateButton } from './DonateButton';
+import { GuideLink } from './SaveNotice';
 
 const ShapeIcon = ({ shape }) => {
     const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 };
@@ -28,8 +29,10 @@ export const Toolbar = ({
     hasNodes,
     onClear,
     onExportPng,
+    onExportPdf,
     onExportJson,
     onImport,
+    unsaved,
 }) => {
     const fileRef = useRef(null);
 
@@ -71,7 +74,7 @@ export const Toolbar = ({
                     title="Ordenar automáticamente de arriba hacia abajo"
                     aria-label="Ordenar de arriba hacia abajo"
                 >
-                    ⇣ <span className="btn__text">Ordenar</span>
+                    ⇣ <span className="btn__text btn__text--compact">Ordenar</span>
                 </button>
                 <button
                     className="btn"
@@ -94,9 +97,20 @@ export const Toolbar = ({
                     Plantillas
                 </button>
                 <button className="btn" onClick={onClear} title="Empezar un diagrama vacío">Nuevo</button>
-                <button className="btn" onClick={() => fileRef.current?.click()} title="Abrir un archivo .json">Abrir</button>
-                <button className="btn" onClick={onExportJson} title="Guardar como .json para editarlo después">Guardar</button>
-                <button className="btn btn--primary" onClick={onExportPng} title="Descargar imagen PNG">Exportar PNG</button>
+                <button className="btn" onClick={() => fileRef.current?.click()} title="Abrir un diagrama que guardaste antes (.json)">
+                    Abrir archivo
+                </button>
+                <button
+                    className={`btn btn--save ${unsaved ? 'btn--save-pending' : ''}`}
+                    onClick={onExportJson}
+                    title={unsaved ? 'Tienes cambios que solo están en este navegador. Guárdalos en un archivo .json para seguir después.' : 'Guardar en un archivo .json para seguir después'}
+                >
+                    {unsaved && <span className="btn__dot" aria-hidden />}
+                    Guardar archivo
+                </button>
+                <button className="btn btn--primary" onClick={onExportPng} title="Descargar imagen PNG">⤓ PNG</button>
+                <button className="btn btn--primary-outline" onClick={onExportPdf} title="Descargar PDF tamaño carta, listo para imprimir">⤓ PDF</button>
+                <GuideLink />
                 <DonateButton />
                 <input
                     ref={fileRef}

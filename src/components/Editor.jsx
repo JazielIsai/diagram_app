@@ -17,6 +17,7 @@ import { Toolbar } from './Toolbar';
 import { PropertiesPanel } from './PropertiesPanel';
 import { TemplateGallery } from './TemplateGallery';
 import { TextDiagramDialog } from './TextDiagramDialog';
+import { GuideLink, SaveNotice } from './SaveNotice';
 import { EditorContext } from './EditorContext';
 import { useHistory } from '../hooks/useHistory';
 import { IS_TOUCH, useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
@@ -26,7 +27,17 @@ import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../
 import { autoLayout } from '../helpers/autoLayout';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
 import { track } from '../helpers/analytics';
-import { exportJson, exportPng, loadSaved, readJsonFile, saveLocal } from '../helpers/storage';
+import {
+    diagramHash,
+    exportJson,
+    exportPdf,
+    exportPng,
+    getFileHash,
+    loadSaved,
+    readJsonFile,
+    saveLocal,
+    setFileHash,
+} from '../helpers/storage';
 
 const nodeTypes = { shape: ShapeNode };
 const SHAPE_MIME = 'application/x-diagram-shape';
@@ -42,6 +53,8 @@ export const Editor = () => {
     const [galleryOpen, setGalleryOpen] = useState(false);
     const closeGallery = useCallback(() => setGalleryOpen(false), []);
     const [textOpen, setTextOpen] = useState(false);
+    // ¿Hay cambios que todavía no están guardados en un archivo .json?
+    const [unsaved, setUnsaved] = useState(false);
     const closeText = useCallback(() => setTextOpen(false), []);
     const wrapperRef = useRef(null);
     const rf = useReactFlow();
@@ -125,7 +138,10 @@ export const Editor = () => {
 
     // ---------- Autoguardado ----------
     useEffect(() => {
-        const t = setTimeout(() => saveLocal(nodes, edges), 400);
+        const t = setTimeout(() => {
+            saveLocal(nodes, edges);
+            setUnsaved(nodes.length > 0 && diagramHash(nodes, edges) !== getFileHash());
+        }, 400);
         return () => clearTimeout(t);
     }, [nodes, edges]);
 
@@ -311,29 +327,48 @@ export const Editor = () => {
         }
         if (await confirmReplace(`¿Abrir «${file.name}»?`)) {
             replaceDiagram(data);
+            setFileHash(diagramHash(data.nodes, data.edges)); // lo abierto ya coincide con un archivo
             toast('Diagrama abierto');
             track('import_json');
         }
     };
 
-    const onExportPng = async () => {
+    // PNG y PDF: se quita la selección antes de dibujar para que el contorno azul no salga en el archivo.
+    const exportAs = async (format) => {
         const current = rf.getNodes();
         if (current.length === 0) {
             errorDialog('No hay nada que exportar', 'Agrega al menos un nodo al diagrama.');
             return;
         }
+        if (current.some((n) => n.selected) || rf.getEdges().some((e) => e.selected)) {
+            setNodes((ns) => ns.map((n) => (n.selected ? { ...n, selected: false } : n)));
+            setEdges((es) => es.map((e) => (e.selected ? { ...e, selected: false } : e)));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
         try {
-            await exportPng(current);
-            toast('Imagen descargada');
-            track('export_png');
+            if (format === 'pdf') {
+                await exportPdf(rf.getNodes());
+                toast('PDF descargado');
+            } else {
+                await exportPng(rf.getNodes());
+                toast('Imagen descargada');
+            }
+            track(format === 'pdf' ? 'export_pdf' : 'export_png');
         } catch (err) {
-            errorDialog('No se pudo exportar la imagen', err.message);
+            errorDialog(`No se pudo exportar el ${format.toUpperCase()}`, err.message);
         }
     };
+    const onExportPng = () => exportAs('png');
+    const onExportPdf = () => exportAs('pdf');
 
     const onExportJson = () => {
-        exportJson(rf.getNodes(), rf.getEdges());
-        toast('Diagrama guardado como .json');
+        if (rf.getNodes().length === 0) {
+            errorDialog('No hay nada que guardar', 'Agrega al menos un nodo al diagrama.');
+            return;
+        }
+        const name = exportJson(rf.getNodes(), rf.getEdges());
+        setUnsaved(false);
+        toast(`Guardado como ${name}. Para seguir después, usa «Abrir archivo».`);
         track('export_json');
     };
 
@@ -430,7 +465,9 @@ export const Editor = () => {
                     hasNodes={nodes.length > 0}
                     onClear={onClear}
                     onExportPng={onExportPng}
+                    onExportPdf={onExportPdf}
                     onExportJson={onExportJson}
+                    unsaved={unsaved}
                     onImport={onImport}
                 />
                 <div className="workspace">
@@ -471,6 +508,8 @@ export const Editor = () => {
                             />
                         </ReactFlow>
 
+                        <SaveNotice nodeCount={nodes.length} unsaved={unsaved} onSaveFile={onExportJson} />
+
                         {nodes.length === 0 && (
                             <div className="empty">
                                 {IS_TOUCH ? (
@@ -492,6 +531,9 @@ export const Editor = () => {
                                         Ver plantillas
                                     </button>
                                 </div>
+                                <p className="empty__guide">
+                                    ¿Primera vez? <GuideLink className="link">Lee la guía paso a paso</GuideLink>
+                                </p>
                             </div>
                         )}
                     </div>
