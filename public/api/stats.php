@@ -81,9 +81,35 @@ if ($config && $loggedIn) {
         return $st->fetchAll();
     };
 
+    // Nuevos vs. regresaron. "Regresó" = lo hemos visto en 2 o más días distintos (en cualquier momento).
+    // "Nuevo" = su primera visita cae en el periodo y todavía no vuelve otro día. Nuevos + regresaron = únicos.
+    $loyalty = $all("
+        WITH history AS (
+            SELECT visitor, MIN(day) AS first_day, COUNT(DISTINCT day) AS days FROM events GROUP BY visitor
+        )
+        SELECT
+            COALESCE(SUM(h.days >= 2), 0) AS came_back,
+            COALESCE(SUM(h.days < 2), 0) AS new_once
+        FROM (SELECT DISTINCT visitor FROM events WHERE day >= ?) active
+        JOIN history h ON h.visitor = active.visitor
+    ", [$from])[0];
+    $returning = (int) $loyalty['came_back'];
+    $newOnce = (int) $loyalty['new_once'];
+    $activeTotal = $returning + $newOnce;
+    $returnRate = $activeTotal > 0 ? (int) round($returning / $activeTotal * 100) : 0;
+
+    // Visitantes que llegaron por primera vez cada día (para la gráfica).
+    $firstsByDay = array_column($all("
+        SELECT first_day AS day, COUNT(*) AS n
+        FROM (SELECT visitor, MIN(day) AS first_day FROM events GROUP BY visitor)
+        WHERE first_day >= ? GROUP BY first_day
+    ", [$from]), 'n', 'day');
+
     $tiles = [
         ['Visitantes únicos', $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE day >= ?", [$from]),
             'Hoy: ' . $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE day = ?", [$today])],
+        ['Regresaron otro día', $returning,
+            $activeTotal > 0 ? "{$returnRate}% de los visitantes · {$newOnce} nuevos" : 'Aún sin datos'],
         ['Páginas vistas', $one("SELECT COUNT(*) FROM events WHERE event = 'page_view' AND day >= ?", [$from]),
             'Hoy: ' . $one("SELECT COUNT(*) FROM events WHERE event = 'page_view' AND day = ?", [$today])],
         ['Usaron el editor', $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE path = '/editor' AND day >= ?", [$from]),
@@ -104,7 +130,12 @@ if ($config && $loggedIn) {
     $daily = [];
     for ($i = $range - 1; $i >= 0; $i--) {
         $d = date('Y-m-d', strtotime("-$i days"));
-        $daily[] = ['day' => $d, 'visitors' => (int) ($byDay[$d]['visitors'] ?? 0), 'views' => (int) ($byDay[$d]['views'] ?? 0)];
+        $daily[] = [
+            'day' => $d,
+            'visitors' => (int) ($byDay[$d]['visitors'] ?? 0),
+            'views' => (int) ($byDay[$d]['views'] ?? 0),
+            'new' => (int) ($firstsByDay[$d] ?? 0),
+        ];
     }
     $maxDaily = max(1, ...array_column($daily, 'visitors'));
 
@@ -167,7 +198,8 @@ $shortDate = static function (string $d): string {
   .seg a[aria-current] { background: var(--bar); color: #fff; }
   .link { color: var(--muted); font-size: 13px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
   .tile .label { color: var(--muted); font-size: 13px; }
   .tile .value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
   .tile .sub { color: var(--muted); font-size: 12px; }
@@ -259,7 +291,7 @@ $shortDate = static function (string $d): string {
         <?php foreach ($daily as $d): ?>
           <div class="col" tabindex="0">
             <div class="bar" style="height: <?= $d['visitors'] / $maxDaily * 100 ?>%"></div>
-            <div class="tip"><?= e($shortDate($d['day'])) ?> · <b><?= $fmt($d['visitors']) ?></b> visitantes · <b><?= $fmt($d['views']) ?></b> vistas</div>
+            <div class="tip"><?= e($shortDate($d['day'])) ?> · <b><?= $fmt($d['visitors']) ?></b> visitantes (<?= $fmt($d['new']) ?> nuevos, <?= $fmt(max(0, $d['visitors'] - $d['new'])) ?> regresaron) · <b><?= $fmt($d['views']) ?></b> vistas</div>
           </div>
         <?php endforeach; ?>
       </div>
@@ -322,6 +354,8 @@ $shortDate = static function (string $d): string {
     Datos anónimos: no se guardan IPs ni información personal. Un "visitante" es un navegador
     (la misma persona en el celular y en la computadora cuenta como dos). No se cuentan bots ni
     visitas con "No rastrear" activado.
+    <br>"Regresaron otro día" = visitantes que han entrado en 2 o más días distintos (antes o durante el periodo).
+    "Nuevos" = su primera visita fue en el periodo y aún no vuelven otro día. Nuevos + regresaron = visitantes únicos.
   </p>
 <?php endif; ?>
 
