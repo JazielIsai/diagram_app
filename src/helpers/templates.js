@@ -448,6 +448,26 @@ const drawingProcess = {
     ],
 };
 
+const historyTimeline = (() => {
+    const events = [
+        ['Antecedentes', '¿Qué ocurría antes?'],
+        ['Inicio', '¿Qué hecho inició el proceso?'],
+        ['Cambio clave', '¿Qué cambió y por qué?'],
+        ['Desenlace', '¿Cómo terminó?'],
+        ['Consecuencias', '¿Qué ocurrió después?'],
+    ];
+    const nodes = [];
+    const edges = [];
+    events.forEach(([title, prompt], i) => {
+        const x = i * 220;
+        nodes.push(node(`event${i}`, 'process', title, x, 0, i === 4 ? 'green' : 'blue', { w: 175, h: 56 }));
+        nodes.push(node(`note${i}`, 'note', `Fecha: ____\n${prompt}`, x, 95, 'note', { w: 175, h: 105 }));
+        edges.push(edge(`event${i}`, `note${i}`, { ...dashed, ...noArrow, type: 'straight' }));
+        if (i) edges.push(edge(`event${i - 1}`, `event${i}`, { sourceHandle: 'r', targetHandle: 'l' }));
+    });
+    return { nodes, edges };
+})();
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -456,6 +476,7 @@ export const TEMPLATE_NICHES = [
     { id: 'medicina', label: 'Medicina', description: 'Recorridos administrativos de atención.' },
     { id: 'arquitectura', label: 'Arquitectura', description: 'Etapas de diseño y revisión de proyectos.' },
     { id: 'dibujo', label: 'Dibujo', description: 'Ideas, bocetos y proceso creativo.' },
+    { id: 'historia', label: 'Historia', description: 'Líneas del tiempo para completar con fuentes.' },
 ];
 
 export const TEMPLATES = {
@@ -478,4 +499,5 @@ export const TEMPLATES = {
     patientJourney: { niche: 'medicina', label: 'Recorrido del paciente', description: 'De recepción a consulta, sin datos personales.', ...patientJourney },
     architectureProject: { niche: 'arquitectura', label: 'Proyecto arquitectónico', description: 'De las necesidades a la propuesta revisada.', ...architectureProject },
     drawingProcess: { niche: 'dibujo', label: 'Proceso de dibujo', description: 'De la idea al boceto y los detalles finales.', ...drawingProcess },
+    historyTimeline: { niche: 'historia', label: 'Línea del tiempo histórica', description: 'Completa fechas, hechos y consecuencias.', ...historyTimeline },
 };
