@@ -25,6 +25,8 @@ Aplicación web para crear **diagramas de flujo, mapas conceptuales y workflows*
 
 - `/` — página de inicio (presentación, plantillas y sección para apoyar el proyecto).
 - `/editor` — el editor. `/editor?plantilla=mindMap` abre directamente una plantilla.
+- `/privacidad` — aviso de privacidad (con opción para no contar tus visitas).
+- `/api/stats.php` — panel privado de estadísticas (con contraseña).
 
 ## Donaciones y publicación
 
@@ -39,8 +41,11 @@ npm run hostinger   # genera diagrama-hostinger.zip listo para subir
 
 ```bash
 npm install
-npm start      # http://localhost:3000
-npm run build
+npm run dev        # http://localhost:3000
+npm test           # pruebas automáticas (Vitest)
+npm run build      # compila en build/
+npm run hostinger  # compila y genera diagrama-hostinger.zip
 ```
 
-Hecho con React y [React Flow](https://reactflow.dev) (`@xyflow/react`).
+Hecho con React, [Vite](https://vite.dev) y [React Flow](https://reactflow.dev) (`@xyflow/react`).
+Las estadísticas usan PHP 8 + SQLite (`public/api`).

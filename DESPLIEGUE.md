@@ -39,7 +39,7 @@ REACT_APP_MERCADOPAGO_URL=https://mpago.la/xxxxxx
 
 - Si pones los dos, el botón **♥ Apoyar** deja elegir entre PayPal y Mercado Pago.
 - Si pones solo uno, el botón abre ese directamente.
-- Estos valores se incluyen al compilar: **si los cambias, vuelve a hacer el paso 3**.
+- Estos valores se incluyen al compilar: **si los cambias, vuelve a hacer el paso 3** (y reinicia `npm run dev` si lo tienes abierto).
 
 ---
 
@@ -76,7 +76,7 @@ Ya incluye el archivo `.htaccess`, necesario para que `/editor` funcione en Host
    ├── index.html
    ├── robots.txt
    ├── sitemap.xml
-   └── static/
+   └── assets/
    ```
 
 4. Borra el `.zip` del servidor.
@@ -110,13 +110,13 @@ plantillas más usadas, de dónde llegan, dispositivos y clics en donar (7, 30 o
   o edita `api/config.php` directamente en el administrador de archivos de Hostinger.
 - `config.php` no se sube a git (está en `.gitignore`), pero **sí va dentro del .zip**.
 - Los datos se guardan en `api/data/analytics.sqlite`, que nadie puede descargar desde el navegador.
-- En desarrollo (`npm start`) no se registra nada; solo cuenta en el sitio publicado.
+- En desarrollo (`npm run dev`) no se registra nada; solo cuenta en el sitio publicado.
 - Requiere PHP 8 con SQLite (viene activado por defecto en Hostinger).
 
 ## Actualizar la app más adelante
 
 1. `npm run hostinger`
-2. En el administrador de archivos, borra la carpeta `static/` vieja y sube y extrae el nuevo `.zip`
+2. En el administrador de archivos, borra la carpeta `assets/` vieja (y `static/`, si existe de una versión anterior) y sube y extrae el nuevo `.zip`
    (reemplaza los archivos).
 3. ⚠️ **Nunca borres la carpeta `api/data/`**: ahí están tus estadísticas.
 

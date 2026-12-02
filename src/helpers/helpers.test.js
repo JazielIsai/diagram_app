@@ -1,0 +1,106 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createNode, SHAPES, uid } from './shapes';
+import { findFreeSpot } from './layout';
+import { loadSaved, readJsonFile, saveLocal, serialize } from './storage';
+import { isTrackingDisabled, setTrackingDisabled, track } from './analytics';
+
+describe('shapes', () => {
+    it('uid genera IDs únicos', () => {
+        const ids = new Set(Array.from({ length: 1000 }, () => uid()));
+        expect(ids.size).toBe(1000);
+    });
+
+    it('createNode usa el tamaño y texto de la forma', () => {
+        const n = createNode('decision', { x: 10, y: 20 });
+        expect(n).toMatchObject({ type: 'shape', position: { x: 10, y: 20 }, width: SHAPES.decision.width });
+        expect(n.data).toMatchObject({ shape: 'decision', label: '¿Decisión?' });
+    });
+
+    it('createNode con una forma desconocida usa «proceso»', () => {
+        expect(createNode('nope', { x: 0, y: 0 }).width).toBe(SHAPES.process.width);
+    });
+});
+
+describe('findFreeSpot', () => {
+    const size = { width: 160, height: 60 };
+    const nodeAt = (cx, cy) => ({ position: { x: cx - 80, y: cy - 30 }, width: 160, height: 60 });
+
+    it('usa el centro si está libre', () => {
+        expect(findFreeSpot({ x: 0, y: 0 }, size, [])).toEqual({ x: 0, y: 0 });
+    });
+
+    it('evita encimarse con nodos existentes', () => {
+        const nodes = [nodeAt(0, 0)];
+        const spot = findFreeSpot({ x: 0, y: 0 }, size, nodes);
+        expect(spot).not.toEqual({ x: 0, y: 0 });
+        // No se superpone con el nodo existente
+        const dx = Math.abs(spot.x - 0);
+        const dy = Math.abs(spot.y - 0);
+        expect(dx >= 160 || dy >= 60).toBe(true);
+    });
+
+    it('cinco nodos seguidos no se enciman entre sí', () => {
+        const nodes = [];
+        for (let i = 0; i < 5; i++) {
+            const s = findFreeSpot({ x: 0, y: 0 }, size, nodes);
+            nodes.push(nodeAt(s.x, s.y));
+        }
+        const centers = nodes.map((n) => `${n.position.x},${n.position.y}`);
+        expect(new Set(centers).size).toBe(5);
+    });
+});
+
+describe('storage', () => {
+    beforeEach(() => localStorage.clear());
+
+    it('serialize quita selección y estado temporal', () => {
+        const out = serialize(
+            [{ id: 'a', selected: true, dragging: false, measured: { width: 1 }, position: { x: 0, y: 0 } }],
+            [{ id: 'e', selected: true, source: 'a', target: 'a' }],
+        );
+        expect(out.nodes[0]).toEqual({ id: 'a', position: { x: 0, y: 0 } });
+        expect(out.edges[0]).toEqual({ id: 'e', source: 'a', target: 'a' });
+    });
+
+    it('guarda y recupera el diagrama del navegador', () => {
+        saveLocal([{ id: 'a', position: { x: 1, y: 2 } }], []);
+        expect(loadSaved().nodes[0].id).toBe('a');
+    });
+
+    it('si los datos guardados están dañados, empieza vacío', () => {
+        localStorage.setItem('diagram-app:v1', '{no es json');
+        expect(loadSaved()).toEqual({ nodes: [], edges: [] });
+    });
+
+    it('readJsonFile acepta un diagrama válido', async () => {
+        const file = new File([JSON.stringify({ nodes: [], edges: [] })], 'd.json');
+        await expect(readJsonFile(file)).resolves.toEqual({ nodes: [], edges: [] });
+    });
+
+    it('readJsonFile rechaza archivos que no son diagramas', async () => {
+        await expect(readJsonFile(new File(['{"hola":1}'], 'x.json'))).rejects.toThrow('no es un diagrama');
+        await expect(readJsonFile(new File(['{roto'], 'x.json'))).rejects.toBeInstanceOf(SyntaxError);
+    });
+});
+
+describe('analytics', () => {
+    beforeEach(() => localStorage.clear());
+
+    it('se puede desactivar y reactivar en este navegador', () => {
+        expect(isTrackingDisabled()).toBe(false);
+        setTrackingDisabled(true);
+        expect(isTrackingDisabled()).toBe(true);
+        setTrackingDisabled(false);
+        expect(isTrackingDisabled()).toBe(false);
+    });
+
+    it('en desarrollo/pruebas no envía nada', () => {
+        const beacon = vi.fn(() => true);
+        navigator.sendBeacon = beacon;
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response());
+        track('page_view');
+        expect(beacon).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
+        fetchSpy.mockRestore();
+    });
+});

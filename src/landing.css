@@ -27,8 +27,8 @@ a.btn { text-decoration: none; }
 .lnav__inner { display: flex; align-items: center; gap: 24px; height: 60px; }
 .lnav__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
 .lnav__links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
-.lnav__links a { text-decoration: none; color: var(--muted); }
-.lnav__links a:hover { color: var(--text); }
+.landing .lnav__links a { text-decoration: none; color: var(--muted); }
+.landing .lnav__links a:hover { color: var(--text); }
 
 /* Hero */
 .hero {

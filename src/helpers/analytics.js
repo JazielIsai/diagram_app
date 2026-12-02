@@ -2,7 +2,7 @@
 // No usa cookies ni guarda datos personales: solo un ID aleatorio por navegador.
 
 const ENDPOINT =
-    process.env.REACT_APP_ANALYTICS_URL ?? (process.env.NODE_ENV === 'production' ? '/api/track.php' : '');
+    import.meta.env.REACT_APP_ANALYTICS_URL ?? (import.meta.env.PROD ? '/api/track.php' : '');
 
 const VISITOR_KEY = 'diagram-app:visitor';
 const OPT_OUT_KEY = 'diagram-app:no-track';

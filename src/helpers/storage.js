@@ -44,8 +44,17 @@ export const exportJson = (nodes, edges) => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+// FileReader en lugar de file.text(): funciona también en Safari antiguos.
+const readText = (file) =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer el archivo.'));
+        reader.readAsText(file);
+    });
+
 export const readJsonFile = (file) =>
-    file.text().then((text) => {
+    readText(file).then((text) => {
         const data = JSON.parse(text);
         if (!isValid(data)) throw new Error('El archivo no es un diagrama válido.');
         return data;

@@ -1,4 +1,4 @@
-// Configuración del sitio. Los valores vienen de `.env` (variables REACT_APP_*).
+// Configuración del sitio. Los valores vienen de `.env` (variables REACT_APP_*, ver vite.config.js).
 // Ojo: se "hornean" al hacer `npm run build`; si los cambias, vuelve a compilar.
 
 export const SITE_URL = 'https://diagrama.isai-dev.com';
@@ -9,15 +9,15 @@ export const DONATION_LINKS = [
         id: 'paypal',
         label: 'Donar con PayPal',
         hint: 'Tarjeta o saldo PayPal, desde cualquier país.',
-        url: process.env.REACT_APP_PAYPAL_URL || '',
+        url: import.meta.env.REACT_APP_PAYPAL_URL || '',
     },
     {
         id: 'mercadopago',
         label: 'Donar con Mercado Pago',
         hint: 'Ideal si estás en México o Latinoamérica.',
-        url: process.env.REACT_APP_MERCADOPAGO_URL || '',
+        url: import.meta.env.REACT_APP_MERCADOPAGO_URL || '',
     },
 ].filter((l) => l.url);
 
 // Opcional: repositorio público para que la gente deje una estrella o sugerencias.
-export const REPO_URL = process.env.REACT_APP_REPO_URL || '';
+export const REPO_URL = import.meta.env.REACT_APP_REPO_URL || '';
