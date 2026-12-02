@@ -488,6 +488,26 @@ const leadershipFeedback = {
     ],
 };
 
+const schedule = (() => {
+    const phases = [
+        ['1. Preparación', 'Inicio: ____\nFin: ____\nResponsable: ____'],
+        ['2. Investigación', 'Inicio: ____\nFin: ____\nResponsable: ____'],
+        ['3. Producción', 'Inicio: ____\nFin: ____\nResponsable: ____'],
+        ['4. Revisión', 'Inicio: ____\nFin: ____\nResponsable: ____'],
+        ['5. Entrega', 'Fecha: ____\nResponsable: ____'],
+    ];
+    const nodes = [];
+    const edges = [];
+    phases.forEach(([title, details], i) => {
+        const x = i * 220;
+        nodes.push(node(`phase${i}`, i === 4 ? 'terminal' : 'process', title, x, 0, i === 4 ? 'green' : 'blue', { w: 175, h: 56 }));
+        nodes.push(node(`details${i}`, 'note', details, x, 100, 'note', { w: 175, h: 120 }));
+        edges.push(edge(`phase${i}`, `details${i}`, { ...dashed, ...noArrow, type: 'straight' }));
+        if (i) edges.push(edge(`phase${i - 1}`, `phase${i}`, { sourceHandle: 'r', targetHandle: 'l' }));
+    });
+    return { nodes, edges };
+})();
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -498,6 +518,7 @@ export const TEMPLATE_NICHES = [
     { id: 'dibujo', label: 'Dibujo', description: 'Ideas, bocetos y proceso creativo.' },
     { id: 'historia', label: 'Historia', description: 'Líneas del tiempo para completar con fuentes.' },
     { id: 'liderazgo', label: 'Liderazgo', description: 'Conversaciones, acuerdos y seguimiento de equipos.' },
+    { id: 'cronogramas', label: 'Cronogramas', description: 'Fases con fechas y responsables editables.' },
 ];
 
 export const TEMPLATES = {
@@ -522,4 +543,5 @@ export const TEMPLATES = {
     drawingProcess: { niche: 'dibujo', label: 'Proceso de dibujo', description: 'De la idea al boceto y los detalles finales.', ...drawingProcess },
     historyTimeline: { niche: 'historia', label: 'Línea del tiempo histórica', description: 'Completa fechas, hechos y consecuencias.', ...historyTimeline },
     leadershipFeedback: { niche: 'liderazgo', label: 'Seguimiento del equipo', description: 'Escucha, acuerda apoyos y revisa avances.', ...leadershipFeedback },
+    schedule: { niche: 'cronogramas', label: 'Cronograma de proyecto', description: 'Cinco fases con fechas y responsables.', ...schedule },
 };
