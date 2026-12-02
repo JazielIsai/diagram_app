@@ -429,6 +429,25 @@ const architectureProject = {
     ],
 };
 
+const drawingProcess = {
+    nodes: [
+        centered('idea', 'terminal', 'Idea para el dibujo', 300, 0, 'purple'),
+        centered('references', 'process', 'Reunir referencias', 300, 120, 'blue'),
+        centered('sketch', 'process', 'Hacer boceto', 300, 240, 'yellow'),
+        centered('composition', 'decision', '¿Funciona la composición?', 300, 390, 'yellow'),
+        centered('adjust', 'process', 'Cambiar encuadre', 20, 540, 'red'),
+        centered('details', 'process', 'Agregar color y detalles', 580, 540, 'green', { w: 190, h: 60 }),
+        centered('finish', 'terminal', 'Dibujo terminado', 580, 660, 'purple'),
+    ],
+    edges: [
+        edge('idea', 'references'), edge('references', 'sketch'), edge('sketch', 'composition'),
+        edge('composition', 'adjust', { sourceHandle: 'l', targetHandle: 't', label: 'No' }),
+        edge('adjust', 'sketch', { sourceHandle: 't', targetHandle: 'l' }),
+        edge('composition', 'details', { sourceHandle: 'r', targetHandle: 't', label: 'Sí' }),
+        edge('details', 'finish'),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -436,6 +455,7 @@ export const TEMPLATE_NICHES = [
     { id: 'tecnologia', label: 'Tecnología', description: 'Flujos de aplicaciones y desarrollo.' },
     { id: 'medicina', label: 'Medicina', description: 'Recorridos administrativos de atención.' },
     { id: 'arquitectura', label: 'Arquitectura', description: 'Etapas de diseño y revisión de proyectos.' },
+    { id: 'dibujo', label: 'Dibujo', description: 'Ideas, bocetos y proceso creativo.' },
 ];
 
 export const TEMPLATES = {
@@ -457,4 +477,5 @@ export const TEMPLATES = {
     appOnboarding: { niche: 'tecnologia', label: 'Bienvenida de una app', description: 'Guía al usuario durante su primer ingreso.', ...appOnboarding },
     patientJourney: { niche: 'medicina', label: 'Recorrido del paciente', description: 'De recepción a consulta, sin datos personales.', ...patientJourney },
     architectureProject: { niche: 'arquitectura', label: 'Proyecto arquitectónico', description: 'De las necesidades a la propuesta revisada.', ...architectureProject },
+    drawingProcess: { niche: 'dibujo', label: 'Proceso de dibujo', description: 'De la idea al boceto y los detalles finales.', ...drawingProcess },
 };
