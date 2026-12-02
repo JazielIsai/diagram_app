@@ -508,6 +508,21 @@ const schedule = (() => {
     return { nodes, edges };
 })();
 
+const taskDashboard = {
+    nodes: [
+        node('title', 'terminal', 'Panel visual de procesos y tareas', 280, 0, 'purple', { w: 320, h: 56 }),
+        node('todo', 'process', 'POR HACER', 0, 110, 'gray', { w: 250, h: 55 }),
+        node('doing', 'process', 'EN CURSO', 315, 110, 'blue', { w: 250, h: 55 }),
+        node('done', 'process', 'TERMINADO', 630, 110, 'green', { w: 250, h: 55 }),
+        node('todo1', 'note', 'Tarea: definir alcance\nResponsable: ____\nFecha: ____', 0, 190, 'note', { w: 250, h: 130 }),
+        node('todo2', 'note', 'Tarea: revisar recursos\nResponsable: ____\nFecha: ____', 0, 340, 'note', { w: 250, h: 130 }),
+        node('doing1', 'note', 'Tarea: preparar entrega\nResponsable: ____\nFecha: ____', 315, 190, 'yellow', { w: 250, h: 130 }),
+        node('done1', 'note', 'Tarea: reunión inicial\nResponsable: ____\nFecha: ____', 630, 190, 'green', { w: 250, h: 130 }),
+        node('process', 'process', 'Proceso: planificar → ejecutar → revisar', 190, 530, 'purple', { w: 500, h: 60 }),
+    ],
+    edges: [],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -519,6 +534,7 @@ export const TEMPLATE_NICHES = [
     { id: 'historia', label: 'Historia', description: 'Líneas del tiempo para completar con fuentes.' },
     { id: 'liderazgo', label: 'Liderazgo', description: 'Conversaciones, acuerdos y seguimiento de equipos.' },
     { id: 'cronogramas', label: 'Cronogramas', description: 'Fases con fechas y responsables editables.' },
+    { id: 'tareas', label: 'Procesos y tareas', description: 'Tableros visuales para organizar trabajo.' },
 ];
 
 export const TEMPLATES = {
@@ -544,4 +560,5 @@ export const TEMPLATES = {
     historyTimeline: { niche: 'historia', label: 'Línea del tiempo histórica', description: 'Completa fechas, hechos y consecuencias.', ...historyTimeline },
     leadershipFeedback: { niche: 'liderazgo', label: 'Seguimiento del equipo', description: 'Escucha, acuerda apoyos y revisa avances.', ...leadershipFeedback },
     schedule: { niche: 'cronogramas', label: 'Cronograma de proyecto', description: 'Cinco fases con fechas y responsables.', ...schedule },
+    taskDashboard: { niche: 'tareas', label: 'Panel de procesos y tareas', description: 'Tablero visual para mover y editar tareas.', ...taskDashboard },
 };

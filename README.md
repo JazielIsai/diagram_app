@@ -12,7 +12,7 @@ Aplicación web para crear **diagramas de flujo, mapas conceptuales y workflows*
 - Editar el texto con doble clic; redimensionar los nodos seleccionados.
 - Conectar arrastrando desde los puntos del borde; texto, tipo de línea, flecha, punteado y animación en cada conexión.
 - Deshacer / rehacer, duplicar y borrar (con atajos de teclado).
-- Galería con 8 plantillas: flujo de trabajo, mapa conceptual, mapa mental, organigrama, ciclo PDCA, inicio de sesión, etapas de proyecto y análisis FODA.
+- Galería con 23 plantillas editables organizadas por nicho: Educación, Proyectos, Negocios, Tecnología, Medicina, Arquitectura, Dibujo, Historia, Liderazgo, Cronogramas y Procesos y tareas.
 - Autoguardado en el navegador, guardar/abrir `.json` y exportar a PNG o a PDF (tamaño carta, listo para imprimir).
 
 ## Atajos
