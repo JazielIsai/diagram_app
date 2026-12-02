@@ -11,6 +11,8 @@ const EVENTS = [
     'export_json'  => 'Diagramas guardados (.json)',
     'import_json'  => 'Diagramas abiertos (.json)',
     'donate_click' => 'Clics en donar',
+    'text_diagram' => 'Diagramas desde texto',
+    'auto_layout'  => 'Usos de «Ordenar»',
 ];
 
 // Valores aceptados en "detail" para cada evento (lo demás se descarta).

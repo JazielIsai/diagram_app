@@ -82,7 +82,8 @@ export const exportPng = async (nodes) => {
         },
         filter: (el) =>
             !el.classList?.contains('react-flow__handle') &&
-            !el.classList?.contains('react-flow__resize-control'),
+            !el.classList?.contains('react-flow__resize-control') &&
+            !el.classList?.contains('react-flow__node-toolbar'),
     });
     download(dataUrl, 'diagrama.png');
 };

@@ -10,14 +10,14 @@ const FEATURES = [
     { icon: '◆', title: 'Formas para todo', text: 'Procesos, decisiones, inicio/fin, conceptos y notas, en 8 colores.' },
     { icon: '↗', title: 'Conexiones con texto', text: 'Une ideas con frases como «formado por» o «Sí / No». Rectas, curvas o escalonadas.' },
     { icon: '▦', title: 'Plantillas listas', text: 'Mapas mentales, organigramas, FODA, PDCA y más para empezar en segundos.' },
-    { icon: '↶', title: 'Deshacer sin miedo', text: 'Ctrl+Z y Ctrl+Shift+Z para cualquier cambio, incluso al cambiar de plantilla.' },
+    { icon: '✎', title: 'Escribe y se dibuja solo', text: 'Escribe una lista o un flujo con flechas y el diagrama se arma y se ordena automáticamente.' },
     { icon: '⤓', title: 'Exporta y comparte', text: 'Descarga tu diagrama como imagen PNG o guárdalo en .json para seguir después.' },
     { icon: '🔒', title: 'Privado y sin registro', text: 'Tus diagramas se guardan en tu navegador. Nada se sube a ningún servidor.' },
 ];
 
 const STEPS = [
     { title: 'Elige una plantilla', text: 'O empieza con el lienzo en blanco.' },
-    { title: 'Edita con doble clic', text: 'Escribe, conecta, cambia formas y colores.' },
+    { title: 'Escribe o edita', text: 'Escribe tus ideas como lista, o usa los botones ＋ para agregar nodos conectados.' },
     { title: 'Descarga tu diagrama', text: 'En PNG para presentar o en .json para continuar.' },
 ];
 

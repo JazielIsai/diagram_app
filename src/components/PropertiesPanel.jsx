@@ -16,6 +16,8 @@ const TouchShortcuts = () => (
         <ul className="panel__help">
             <li><b>Toca dos veces</b> el lienzo para crear un nodo, o un nodo para editar su texto</li>
             <li>Toca un nodo y <b>arrastra desde un punto azul</b> para conectar (o toca un punto y luego otro)</li>
+            <li>Toca un nodo y usa los botones <b>＋</b> para crear otro ya conectado</li>
+            <li><b>✎ Escribir</b>: escribe una lista y se convierte en diagrama</li>
             <li>Toca un nodo o una conexión para cambiar color, texto o borrarlo</li>
         </ul>
     </div>
@@ -25,6 +27,10 @@ const Shortcuts = () => IS_TOUCH ? <TouchShortcuts /> : (
     <div className="panel__section">
         <h2 className="panel__title">Cómo usar</h2>
         <ul className="panel__help">
+            <li><b>✎ Escribir</b>: escribe una lista o un flujo y se arma solo</li>
+            <li>Botones <b>＋</b> del nodo seleccionado: nodo conectado</li>
+            <li><kbd>Tab</kbd> hijo · <kbd>Enter</kbd> hermano · <kbd>F2</kbd> editar</li>
+            <li><b>⇣ Ordenar</b>: acomoda todo automáticamente</li>
             <li><b>Doble clic</b> en el lienzo: crear nodo</li>
             <li><b>Doble clic</b> en un nodo: editar texto</li>
             <li>Arrastra desde un <b>punto</b> del borde para conectar</li>

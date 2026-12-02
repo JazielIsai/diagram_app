@@ -16,12 +16,14 @@ import ShapeNode from './ShapeNode';
 import { Toolbar } from './Toolbar';
 import { PropertiesPanel } from './PropertiesPanel';
 import { TemplateGallery } from './TemplateGallery';
+import { TextDiagramDialog } from './TextDiagramDialog';
 import { EditorContext } from './EditorContext';
 import { useHistory } from '../hooks/useHistory';
 import { IS_TOUCH, useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
 import { COLORS, createNode, DEFAULT_EDGE_OPTIONS, SHAPES, uid } from '../helpers/shapes';
 import { TEMPLATES } from '../helpers/templates';
-import { findFreeSpot } from '../helpers/layout';
+import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../helpers/layout';
+import { autoLayout } from '../helpers/autoLayout';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
 import { track } from '../helpers/analytics';
 import { exportJson, exportPng, loadSaved, readJsonFile, saveLocal } from '../helpers/storage';
@@ -39,6 +41,8 @@ export const Editor = () => {
     const [focusEdgeLabel, setFocusEdgeLabel] = useState(0);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const closeGallery = useCallback(() => setGalleryOpen(false), []);
+    const [textOpen, setTextOpen] = useState(false);
+    const closeText = useCallback(() => setTextOpen(false), []);
     const wrapperRef = useRef(null);
     const rf = useReactFlow();
 
@@ -52,7 +56,72 @@ export const Editor = () => {
         [setNodes, setEdges],
     );
     const { snapshot, undo, redo, canUndo, canRedo } = useHistory(getState, applyState);
-    const editorContext = useMemo(() => ({ snapshot }), [snapshot]);
+
+    // ---------- Nodo conectado en un toque (botones ＋, Tab y Enter) ----------
+    const addConnected = useCallback(
+        (sourceId, side = 'right') => {
+            const all = rf.getNodes();
+            const source = all.find((n) => n.id === sourceId);
+            if (!source) return;
+            const srcShape = source.data.shape;
+            // Si el nodo ya tiene hijos, el nuevo copia el estilo de un hermano (mismo look en mapas mentales).
+            const childIds = new Set(rf.getEdges().filter((e) => e.source === sourceId).map((e) => e.target));
+            const sibling = [...all].reverse().find((n) => childIds.has(n.id));
+            let shape;
+            let color;
+            let size;
+            if (sibling) {
+                shape = sibling.data.shape;
+                color = sibling.data.color;
+                size = sizeOf(sibling);
+            } else {
+                // Conceptos y notas se continúan con la misma forma; lo demás, con un "proceso".
+                shape = srcShape === 'concept' || srcShape === 'note' ? srcShape : 'process';
+                const def = SHAPES[shape];
+                color = shape === srcShape ? source.data.color : def.color;
+                size = { width: def.width, height: def.height };
+            }
+            const center = placeConnected(source, side, size, all);
+            const node = {
+                ...createNode(shape, { x: center.x - size.width / 2, y: center.y - size.height / 2 }),
+                width: size.width,
+                height: size.height,
+                selected: true,
+            };
+            node.data = { ...node.data, label: '', color, editRequest: Date.now() };
+
+            // La conexión copia el estilo de otra conexión del nodo (p. ej. sin flecha en mapas mentales).
+            const sample = rf.getEdges().find((e) => e.source === sourceId || e.target === sourceId);
+            const style = sample
+                ? { type: sample.type, markerEnd: sample.markerEnd, style: sample.style, animated: sample.animated }
+                : DEFAULT_EDGE_OPTIONS;
+            const edge = {
+                id: uid('e'),
+                source: sourceId,
+                target: node.id,
+                sourceHandle: SIDES[side].handle,
+                targetHandle: SIDES[side].opposite,
+                ...style,
+            };
+
+            snapshot();
+            setNodes((ns) => [...ns.map((n) => (n.selected ? { ...n, selected: false } : n)), node]);
+            setEdges((es) => [...es.map((e) => (e.selected ? { ...e, selected: false } : e)), edge]);
+        },
+        [rf, setNodes, setEdges, snapshot],
+    );
+
+    // Enter: un "hermano" (conectado al mismo nodo padre). Si no tiene padre, un nodo debajo.
+    const addSibling = useCallback(
+        (nodeId) => {
+            const parentEdge = rf.getEdges().find((e) => e.target === nodeId);
+            if (parentEdge) addConnected(parentEdge.source, sideFromHandle(parentEdge.sourceHandle));
+            else addConnected(nodeId, 'bottom');
+        },
+        [rf, addConnected],
+    );
+
+    const editorContext = useMemo(() => ({ snapshot, addConnected }), [snapshot, addConnected]);
 
     // ---------- Autoguardado ----------
     useEffect(() => {
@@ -268,11 +337,64 @@ export const Editor = () => {
         track('export_json');
     };
 
+    // ---------- Ordenar automáticamente ----------
+    const onAutoLayout = async (direction) => {
+        const current = rf.getNodes();
+        if (current.length === 0) return;
+        const laid = await autoLayout(current, rf.getEdges(), direction);
+        snapshot();
+        setNodes(laid.nodes);
+        setEdges(laid.edges);
+        setTimeout(() => rf.fitView({ padding: 0.2, duration: 300 }), 50);
+        track('auto_layout');
+    };
+
+    // ---------- Escribir como lista ----------
+    const onTextApply = async (data, mode) => {
+        if (mode === 'append') {
+            const current = rf.getNodes();
+            const maxX = Math.max(...current.map((n) => n.position.x + sizeOf(n).width));
+            const minY = Math.min(...current.map((n) => n.position.y));
+            const minNewX = Math.min(...data.nodes.map((n) => n.position.x));
+            const minNewY = Math.min(...data.nodes.map((n) => n.position.y));
+            const dx = maxX + 120 - minNewX;
+            const dy = minY - minNewY;
+            const moved = data.nodes.map((n) => ({ ...n, position: { x: n.position.x + dx, y: n.position.y + dy } }));
+            setTextOpen(false);
+            snapshot();
+            setNodes((ns) => [...ns.map((n) => (n.selected ? { ...n, selected: false } : n)), ...moved]);
+            setEdges((es) => [...es, ...data.edges]);
+            setTimeout(() => rf.fitView({ padding: 0.2, duration: 300 }), 50);
+        } else {
+            setTextOpen(false);
+            if (!(await confirmReplace('¿Crear el diagrama desde tu texto?'))) {
+                setTextOpen(true);
+                return;
+            }
+            replaceDiagram(data);
+        }
+        track('text_diagram');
+    };
+
     // ---------- Atajos de teclado ----------
     useEffect(() => {
         const onKeyDown = (e) => {
             if (isTyping(e.target)) return;
             const mod = e.metaKey || e.ctrlKey;
+
+            // Con un solo nodo seleccionado: Tab = hijo, Enter = hermano, F2 = editar texto.
+            const onCanvas = e.target === document.body || e.target.closest?.('.react-flow');
+            if (!mod && !e.altKey && onCanvas && ['Tab', 'Enter', 'F2'].includes(e.key)) {
+                const selected = rf.getNodes().filter((n) => n.selected);
+                if (selected.length === 1 && !document.querySelector('.modal, .swal2-container')) {
+                    e.preventDefault();
+                    const id = selected[0].id;
+                    if (e.key === 'Tab') addConnected(id, e.shiftKey ? 'left' : 'right');
+                    else if (e.key === 'Enter') addSibling(id);
+                    else rf.updateNodeData(id, { editRequest: Date.now() });
+                    return;
+                }
+            }
             if (!mod) return;
             const key = e.key.toLowerCase();
             if (key === 'z' && !e.shiftKey) {
@@ -288,7 +410,7 @@ export const Editor = () => {
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [undo, redo, duplicateSelected]);
+    }, [undo, redo, duplicateSelected, rf, addConnected, addSibling]);
 
     const selectedNodes = nodes.filter((n) => n.selected);
     const selectedEdges = edges.filter((e) => e.selected);
@@ -303,6 +425,9 @@ export const Editor = () => {
                     canUndo={canUndo}
                     canRedo={canRedo}
                     onOpenTemplates={() => setGalleryOpen(true)}
+                    onOpenText={() => setTextOpen(true)}
+                    onAutoLayout={onAutoLayout}
+                    hasNodes={nodes.length > 0}
                     onClear={onClear}
                     onExportPng={onExportPng}
                     onExportJson={onExportJson}
@@ -360,7 +485,10 @@ export const Editor = () => {
                                     </>
                                 )}
                                 <div className="empty__actions">
-                                    <button className="btn btn--primary" onClick={() => setGalleryOpen(true)}>
+                                    <button className="btn btn--primary" onClick={() => setTextOpen(true)}>
+                                        ✎ Escribir como lista
+                                    </button>
+                                    <button className="btn" onClick={() => setGalleryOpen(true)}>
                                         Ver plantillas
                                     </button>
                                 </div>
@@ -380,6 +508,12 @@ export const Editor = () => {
                     />
                 </div>
                 <TemplateGallery open={galleryOpen} onClose={closeGallery} onSelect={onTemplate} />
+                <TextDiagramDialog
+                    open={textOpen}
+                    onClose={closeText}
+                    onApply={onTextApply}
+                    canAppend={nodes.length > 0}
+                />
             </div>
         </EditorContext.Provider>
     );

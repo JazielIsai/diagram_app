@@ -4,6 +4,9 @@ Aplicación web para crear **diagramas de flujo, mapas conceptuales y workflows*
 
 ## Funciones
 
+- **Escribir como lista**: una idea por línea (con sangría) o un flujo con flechas (`A -> B : Sí`) y el diagrama se arma solo, con vista previa.
+- **Ordenar automáticamente** de arriba hacia abajo o de izquierda a derecha.
+- **Nodos conectados en un toque**: botones ＋ alrededor del nodo seleccionado, `Tab` (hijo), `Enter` (hermano) y `F2` (editar).
 - 5 formas: Proceso, Decisión, Inicio/Fin, Concepto y Nota, con 8 colores.
 - Crear nodos con doble clic en el lienzo, con los botones o arrastrándolos desde la barra.
 - Editar el texto con doble clic; redimensionar los nodos seleccionados.
@@ -18,6 +21,8 @@ Aplicación web para crear **diagramas de flujo, mapas conceptuales y workflows*
 | --- | --- |
 | Deshacer / Rehacer | `Ctrl+Z` / `Ctrl+Shift+Z` (o `Ctrl+Y`) |
 | Duplicar selección | `Ctrl+D` |
+| Nodo hijo / hermano conectado | `Tab` / `Enter` |
+| Editar texto del nodo | `F2` o doble clic |
 | Borrar | `Supr` / `Retroceso` |
 | Selección múltiple | `Shift` + arrastrar |
 

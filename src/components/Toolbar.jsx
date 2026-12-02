@@ -23,6 +23,9 @@ export const Toolbar = ({
     canUndo,
     canRedo,
     onOpenTemplates,
+    onOpenText,
+    onAutoLayout,
+    hasNodes,
     onClear,
     onExportPng,
     onExportJson,
@@ -52,9 +55,33 @@ export const Toolbar = ({
                         title={`Agregar ${def.label} (o arrástralo al lienzo)`}
                     >
                         <ShapeIcon shape={key} />
-                        <span className="btn__text">{def.label}</span>
+                        <span className="btn__text btn__text--shape">{def.label}</span>
                     </button>
                 ))}
+            </div>
+
+            <div className="toolbar__group">
+                <button className="btn btn--accent" onClick={onOpenText} title="Escribe una lista o un flujo y se convierte en diagrama">
+                    ✎ <span className="btn__text">Escribir</span>
+                </button>
+                <button
+                    className="btn"
+                    onClick={() => onAutoLayout('TB')}
+                    disabled={!hasNodes}
+                    title="Ordenar automáticamente de arriba hacia abajo"
+                    aria-label="Ordenar de arriba hacia abajo"
+                >
+                    ⇣ <span className="btn__text">Ordenar</span>
+                </button>
+                <button
+                    className="btn"
+                    onClick={() => onAutoLayout('LR')}
+                    disabled={!hasNodes}
+                    title="Ordenar automáticamente de izquierda a derecha"
+                    aria-label="Ordenar de izquierda a derecha"
+                >
+                    ⇢
+                </button>
             </div>
 
             <div className="toolbar__group">

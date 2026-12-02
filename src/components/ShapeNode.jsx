@@ -1,8 +1,16 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Handle, NodeResizer, Position, useReactFlow } from '@xyflow/react';
+import { Handle, NodeResizer, NodeToolbar, Position, useReactFlow } from '@xyflow/react';
 import { COLORS } from '../helpers/shapes';
 import { useEditor } from './EditorContext';
 import { useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
+
+// Botones ＋ para crear un nodo conectado en cada dirección.
+const QUICK_ADD = [
+    { side: 'right', position: Position.Right, label: 'a la derecha' },
+    { side: 'bottom', position: Position.Bottom, label: 'abajo' },
+    { side: 'left', position: Position.Left, label: 'a la izquierda' },
+    { side: 'top', position: Position.Top, label: 'arriba' },
+];
 
 const HANDLES = [
     { id: 't', position: Position.Top },
@@ -11,9 +19,9 @@ const HANDLES = [
     { id: 'l', position: Position.Left },
 ];
 
-function ShapeNode({ id, data, selected }) {
+function ShapeNode({ id, data, selected, dragging }) {
     const { updateNodeData } = useReactFlow();
-    const { snapshot } = useEditor();
+    const { snapshot, addConnected } = useEditor();
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(data.label);
     const inputRef = useRef(null);
@@ -31,6 +39,15 @@ function ShapeNode({ id, data, selected }) {
     };
     const onDoubleTap = useDoubleTap(() => !editing && startEditing());
 
+    // Pedido de edición desde fuera (nodo recién creado con ＋/Tab/Enter, o la tecla F2).
+    useEffect(() => {
+        if (!data.editRequest) return;
+        setDraft(data.label);
+        setEditing(true);
+        updateNodeData(id, { editRequest: undefined });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data.editRequest]);
+
     const commit = () => {
         setEditing(false);
         if (draft !== data.label) {
@@ -44,6 +61,11 @@ function ShapeNode({ id, data, selected }) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             commit();
+        } else if (e.key === 'Tab') {
+            // Tab mientras escribes: guarda y crea un nodo conectado (como en un mapa mental).
+            e.preventDefault();
+            commit();
+            setTimeout(() => addConnected(id, e.shiftKey ? 'left' : 'right'), 0);
         } else if (e.key === 'Escape') {
             setEditing(false);
         }
@@ -79,6 +101,22 @@ function ShapeNode({ id, data, selected }) {
                     {data.label || <span className="shape__placeholder">Doble clic para escribir</span>}
                 </div>
             )}
+
+            {!editing &&
+                !dragging &&
+                QUICK_ADD.map((q) => (
+                    <NodeToolbar key={q.side} position={q.position} offset={16}>
+                        <button
+                            type="button"
+                            className="quick-add nodrag"
+                            onClick={() => addConnected(id, q.side)}
+                            title={`Agregar un nodo conectado ${q.label}`}
+                            aria-label={`Agregar un nodo conectado ${q.label}`}
+                        >
+                            +
+                        </button>
+                    </NodeToolbar>
+                ))}
 
             {HANDLES.map((h) => (
                 <Handle key={h.id} id={h.id} type="source" position={h.position} />
