@@ -388,11 +388,32 @@ const appOnboarding = {
     ],
 };
 
+const patientJourney = {
+    nodes: [
+        centered('arrival', 'terminal', 'Llegada al centro', 300, 0, 'blue'),
+        centered('reception', 'process', 'Registro en recepción', 300, 120, 'blue', { w: 190, h: 60 }),
+        centered('appointment', 'decision', '¿Tiene cita?', 300, 270),
+        centered('schedule', 'process', 'Informar disponibilidad', 20, 430, 'yellow', { w: 190, h: 60 }),
+        centered('checkin', 'process', 'Confirmar turno', 580, 430, 'green'),
+        centered('consultation', 'process', 'Pasar a consulta', 580, 550, 'purple'),
+        centered('exit', 'terminal', 'Salida', 300, 680, 'gray'),
+    ],
+    edges: [
+        edge('arrival', 'reception'), edge('reception', 'appointment'),
+        edge('appointment', 'schedule', { sourceHandle: 'l', targetHandle: 't', label: 'No' }),
+        edge('appointment', 'checkin', { sourceHandle: 'r', targetHandle: 't', label: 'Sí' }),
+        edge('checkin', 'consultation'),
+        edge('schedule', 'exit', { sourceHandle: 'b', targetHandle: 'l' }),
+        edge('consultation', 'exit', { sourceHandle: 'b', targetHandle: 'r' }),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
     { id: 'negocios', label: 'Negocios', description: 'Procesos, equipos y atención al cliente.' },
     { id: 'tecnologia', label: 'Tecnología', description: 'Flujos de aplicaciones y desarrollo.' },
+    { id: 'medicina', label: 'Medicina', description: 'Recorridos administrativos de atención.' },
 ];
 
 export const TEMPLATES = {
@@ -412,4 +433,5 @@ export const TEMPLATES = {
     login: { niche: 'tecnologia', label: 'Inicio de sesión', description: 'Flujo de una app con validación y 2 pasos.', ...login },
     bugReport: { niche: 'tecnologia', label: 'Reporte de error', description: 'Reproduce, corrige y publica una solución.', ...bugReport },
     appOnboarding: { niche: 'tecnologia', label: 'Bienvenida de una app', description: 'Guía al usuario durante su primer ingreso.', ...appOnboarding },
+    patientJourney: { niche: 'medicina', label: 'Recorrido del paciente', description: 'De recepción a consulta, sin datos personales.', ...patientJourney },
 };
