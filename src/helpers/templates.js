@@ -237,6 +237,42 @@ const foda = (() => {
     };
 })();
 
+// Ejemplos adicionales por nicho. Todos se pueden editar y guardar como los anteriores.
+const waterCycle = {
+    nodes: [
+        centered('sun', 'concept', 'Energía del sol', 300, 20, 'yellow', { w: 190, h: 70 }),
+        centered('evaporation', 'process', 'Evaporación', 580, 170, 'blue'),
+        centered('condensation', 'process', 'Condensación', 580, 360, 'purple'),
+        centered('rain', 'process', 'Precipitación', 300, 480, 'blue'),
+        centered('collection', 'process', 'Ríos, lagos y mares', 20, 360, 'green', { w: 190, h: 60 }),
+    ],
+    edges: [
+        edge('sun', 'evaporation', { sourceHandle: 'r', targetHandle: 't', label: 'calienta el agua' }),
+        edge('evaporation', 'condensation', { label: 'vapor se enfría' }),
+        edge('condensation', 'rain', { sourceHandle: 'l', targetHandle: 'r', label: 'forma nubes' }),
+        edge('rain', 'collection', { sourceHandle: 'l', targetHandle: 'b', label: 'regresa a' }),
+        edge('collection', 'evaporation', { sourceHandle: 't', targetHandle: 'l', label: 'se evapora' }),
+    ],
+};
+
+const studyPlan = {
+    nodes: [
+        node('goal', 'terminal', 'Preparar examen', 240, 0, 'purple', { w: 180, h: 56 }),
+        node('topics', 'process', 'Listar temas', 250, 110, 'blue'),
+        node('schedule', 'process', 'Organizar sesiones', 250, 220, 'yellow'),
+        node('practice', 'process', 'Practicar ejercicios', 250, 330, 'green'),
+        node('review', 'decision', '¿Qué falta repasar?', 255, 440, 'yellow'),
+        node('repeat', 'process', 'Repasar errores', 20, 580, 'red'),
+        node('ready', 'terminal', 'Listo para el examen', 440, 600, 'green', { w: 190, h: 56 }),
+    ],
+    edges: [
+        edge('goal', 'topics'), edge('topics', 'schedule'), edge('schedule', 'practice'), edge('practice', 'review'),
+        edge('review', 'repeat', { sourceHandle: 'l', targetHandle: 't', label: 'Hay dudas' }),
+        edge('repeat', 'practice', { sourceHandle: 't', targetHandle: 'l', label: 'Practicar otra vez' }),
+        edge('review', 'ready', { sourceHandle: 'r', targetHandle: 't', label: 'Nada' }),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -247,6 +283,8 @@ export const TEMPLATE_NICHES = [
 export const TEMPLATES = {
     conceptMap: { niche: 'educacion', label: 'Mapa conceptual', description: 'Conceptos unidos por frases de enlace.', ...conceptMap },
     mindMap: { niche: 'educacion', label: 'Mapa mental', description: 'Lluvia de ideas alrededor de un tema central.', ...mindMap },
+    waterCycle: { niche: 'educacion', label: 'Ciclo del agua', description: 'Etapas del ciclo natural con frases de enlace.', ...waterCycle },
+    studyPlan: { niche: 'educacion', label: 'Plan de estudio', description: 'Organiza temas, práctica y repaso para un examen.', ...studyPlan },
     workflow: { niche: 'proyectos', label: 'Flujo de trabajo', description: 'Proceso con una decisión Sí / No.', ...workflow },
     project: { niche: 'proyectos', label: 'Etapas de proyecto', description: 'Fases en línea de tiempo con notas.', ...project },
     orgChart: { niche: 'negocios', label: 'Organigrama', description: 'Estructura jerárquica de un equipo o empresa.', ...orgChart },
