@@ -408,12 +408,34 @@ const patientJourney = {
     ],
 };
 
+const architectureProject = {
+    nodes: [
+        node('brief', 'terminal', 'Necesidades del proyecto', 0, 80, 'purple', { w: 200, h: 60 }),
+        node('site', 'process', 'Analizar el sitio', 240, 80, 'blue'),
+        node('concept', 'process', 'Definir concepto', 440, 80, 'yellow'),
+        node('layout', 'process', 'Boceto de espacios', 640, 80, 'blue'),
+        node('review', 'decision', '¿Cumple necesidades?', 840, 60, 'yellow', { w: 180, h: 100 }),
+        node('deliver', 'terminal', 'Presentar propuesta', 1080, 80, 'green', { w: 190, h: 60 }),
+        node('adjust', 'process', 'Ajustar propuesta', 850, 260, 'red', { w: 180, h: 60 }),
+    ],
+    edges: [
+        edge('brief', 'site', { sourceHandle: 'r', targetHandle: 'l' }),
+        edge('site', 'concept', { sourceHandle: 'r', targetHandle: 'l' }),
+        edge('concept', 'layout', { sourceHandle: 'r', targetHandle: 'l' }),
+        edge('layout', 'review', { sourceHandle: 'r', targetHandle: 'l' }),
+        edge('review', 'deliver', { sourceHandle: 'r', targetHandle: 'l', label: 'Sí' }),
+        edge('review', 'adjust', { label: 'No' }),
+        edge('adjust', 'layout', { sourceHandle: 'l', targetHandle: 'b' }),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
     { id: 'negocios', label: 'Negocios', description: 'Procesos, equipos y atención al cliente.' },
     { id: 'tecnologia', label: 'Tecnología', description: 'Flujos de aplicaciones y desarrollo.' },
     { id: 'medicina', label: 'Medicina', description: 'Recorridos administrativos de atención.' },
+    { id: 'arquitectura', label: 'Arquitectura', description: 'Etapas de diseño y revisión de proyectos.' },
 ];
 
 export const TEMPLATES = {
@@ -434,4 +456,5 @@ export const TEMPLATES = {
     bugReport: { niche: 'tecnologia', label: 'Reporte de error', description: 'Reproduce, corrige y publica una solución.', ...bugReport },
     appOnboarding: { niche: 'tecnologia', label: 'Bienvenida de una app', description: 'Guía al usuario durante su primer ingreso.', ...appOnboarding },
     patientJourney: { niche: 'medicina', label: 'Recorrido del paciente', description: 'De recepción a consulta, sin datos personales.', ...patientJourney },
+    architectureProject: { niche: 'arquitectura', label: 'Proyecto arquitectónico', description: 'De las necesidades a la propuesta revisada.', ...architectureProject },
 };
