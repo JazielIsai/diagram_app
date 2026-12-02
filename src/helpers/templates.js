@@ -273,6 +273,43 @@ const studyPlan = {
     ],
 };
 
+const projectDecision = {
+    nodes: [
+        centered('idea', 'terminal', 'Nueva idea', 320, 0),
+        centered('goal', 'decision', '¿Aporta al objetivo?', 320, 150),
+        centered('resources', 'decision', '¿Hay recursos?', 320, 330),
+        centered('later', 'process', 'Guardar para después', 20, 330, 'gray', { w: 190, h: 60 }),
+        centered('scope', 'process', 'Definir alcance', 320, 500, 'blue'),
+        centered('test', 'process', 'Probar versión pequeña', 320, 620, 'green', { w: 190, h: 60 }),
+        centered('discard', 'terminal', 'Descartar', 620, 150, 'red'),
+    ],
+    edges: [
+        edge('idea', 'goal'),
+        edge('goal', 'discard', { sourceHandle: 'r', targetHandle: 'l', label: 'No' }),
+        edge('goal', 'resources', { label: 'Sí' }),
+        edge('resources', 'later', { sourceHandle: 'l', targetHandle: 'r', label: 'No' }),
+        edge('resources', 'scope', { label: 'Sí' }),
+        edge('scope', 'test'),
+    ],
+};
+
+const projectRisks = {
+    nodes: [
+        node('title', 'terminal', 'Riesgos del proyecto', 210, 0, 'purple', { w: 240, h: 54 }),
+        node('risk1', 'note', 'RIESGO: retraso\nProbabilidad: alta\nImpacto: medio', 0, 100, 'yellow', { w: 200, h: 120 }),
+        node('risk2', 'note', 'RIESGO: costo extra\nProbabilidad: media\nImpacto: alto', 230, 100, 'red', { w: 200, h: 120 }),
+        node('risk3', 'note', 'RIESGO: baja adopción\nProbabilidad: media\nImpacto: alto', 460, 100, 'blue', { w: 200, h: 120 }),
+        node('action1', 'process', 'Agregar margen\nal calendario', 20, 300, 'green', { w: 180, h: 70 }),
+        node('action2', 'process', 'Reservar presupuesto', 250, 300, 'green', { w: 180, h: 70 }),
+        node('action3', 'process', 'Probar con usuarios', 480, 300, 'green', { w: 180, h: 70 }),
+    ],
+    edges: [
+        edge('risk1', 'action1', { label: 'Mitigar' }),
+        edge('risk2', 'action2', { label: 'Mitigar' }),
+        edge('risk3', 'action3', { label: 'Mitigar' }),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -287,6 +324,8 @@ export const TEMPLATES = {
     studyPlan: { niche: 'educacion', label: 'Plan de estudio', description: 'Organiza temas, práctica y repaso para un examen.', ...studyPlan },
     workflow: { niche: 'proyectos', label: 'Flujo de trabajo', description: 'Proceso con una decisión Sí / No.', ...workflow },
     project: { niche: 'proyectos', label: 'Etapas de proyecto', description: 'Fases en línea de tiempo con notas.', ...project },
+    projectDecision: { niche: 'proyectos', label: 'Evaluar una idea', description: 'Decide si iniciar, posponer o descartar una idea.', ...projectDecision },
+    projectRisks: { niche: 'proyectos', label: 'Riesgos del proyecto', description: 'Riesgos, impacto y acciones para mitigarlos.', ...projectRisks },
     orgChart: { niche: 'negocios', label: 'Organigrama', description: 'Estructura jerárquica de un equipo o empresa.', ...orgChart },
     pdca: { niche: 'negocios', label: 'Ciclo PDCA', description: 'Ciclo de mejora continua en 4 pasos.', ...pdca },
     foda: { niche: 'negocios', label: 'Análisis FODA', description: 'Fortalezas, oportunidades, debilidades y amenazas.', ...foda },
