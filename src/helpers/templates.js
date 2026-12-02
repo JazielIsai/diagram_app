@@ -310,6 +310,45 @@ const projectRisks = {
     ],
 };
 
+const customerService = {
+    nodes: [
+        centered('request', 'terminal', 'Consulta del cliente', 300, 0),
+        centered('record', 'process', 'Registrar solicitud', 300, 120, 'blue'),
+        centered('simple', 'decision', '¿Se resuelve ahora?', 300, 270),
+        centered('answer', 'process', 'Responder al cliente', 20, 430, 'green'),
+        centered('escalate', 'process', 'Asignar especialista', 580, 430, 'purple'),
+        centered('follow', 'process', 'Dar seguimiento', 580, 550, 'yellow'),
+        centered('close', 'terminal', 'Confirmar solución', 300, 680, 'green', { w: 180, h: 55 }),
+    ],
+    edges: [
+        edge('request', 'record'), edge('record', 'simple'),
+        edge('simple', 'answer', { sourceHandle: 'l', targetHandle: 't', label: 'Sí' }),
+        edge('simple', 'escalate', { sourceHandle: 'r', targetHandle: 't', label: 'No' }),
+        edge('escalate', 'follow'),
+        edge('answer', 'close', { sourceHandle: 'b', targetHandle: 'l' }),
+        edge('follow', 'close', { sourceHandle: 'b', targetHandle: 'r' }),
+    ],
+};
+
+const salesProcess = {
+    nodes: [
+        centered('lead', 'terminal', 'Cliente interesado', 300, 0),
+        centered('need', 'process', 'Entender necesidad', 300, 120, 'blue'),
+        centered('quote', 'process', 'Enviar propuesta', 300, 240, 'purple'),
+        centered('accepted', 'decision', '¿Acepta la propuesta?', 300, 390),
+        centered('adjust', 'process', 'Resolver dudas\ny ajustar', 20, 540, 'yellow', { w: 170, h: 72 }),
+        centered('sale', 'process', 'Confirmar venta', 580, 540, 'green'),
+        centered('follow', 'terminal', 'Seguimiento', 580, 660, 'gray'),
+    ],
+    edges: [
+        edge('lead', 'need'), edge('need', 'quote'), edge('quote', 'accepted'),
+        edge('accepted', 'adjust', { sourceHandle: 'l', targetHandle: 't', label: 'Aún no' }),
+        edge('adjust', 'quote', { sourceHandle: 't', targetHandle: 'l' }),
+        edge('accepted', 'sale', { sourceHandle: 'r', targetHandle: 't', label: 'Sí' }),
+        edge('sale', 'follow'),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -329,5 +368,7 @@ export const TEMPLATES = {
     orgChart: { niche: 'negocios', label: 'Organigrama', description: 'Estructura jerárquica de un equipo o empresa.', ...orgChart },
     pdca: { niche: 'negocios', label: 'Ciclo PDCA', description: 'Ciclo de mejora continua en 4 pasos.', ...pdca },
     foda: { niche: 'negocios', label: 'Análisis FODA', description: 'Fortalezas, oportunidades, debilidades y amenazas.', ...foda },
+    customerService: { niche: 'negocios', label: 'Atención al cliente', description: 'Registra, resuelve y da seguimiento a consultas.', ...customerService },
+    salesProcess: { niche: 'negocios', label: 'Proceso de ventas', description: 'De la primera consulta al cierre de la venta.', ...salesProcess },
     login: { niche: 'tecnologia', label: 'Inicio de sesión', description: 'Flujo de una app con validación y 2 pasos.', ...login },
 };
