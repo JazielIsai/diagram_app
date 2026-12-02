@@ -24,6 +24,7 @@ export const Link = ({ to, onClick, children, ...props }) => (
         onClick={(e) => {
             onClick?.(e);
             if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            if (props.target === '_blank') return; // se abre en otra pestaña como un enlace normal
             e.preventDefault();
             navigate(to);
         }}

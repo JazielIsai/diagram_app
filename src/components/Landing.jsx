@@ -97,6 +97,7 @@ export const Landing = () => {
                 </ol>
                 <div className="center">
                     <Link to="/editor" className="btn btn--primary btn--lg">Abrir el editor gratis</Link>
+                    <p className="center__sub"><Link to="/guia">¿Primera vez? Lee la guía paso a paso →</Link></p>
                 </div>
             </section>
 

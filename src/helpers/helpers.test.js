@@ -104,3 +104,25 @@ describe('analytics', () => {
         fetchSpy.mockRestore();
     });
 });
+
+import { diagramHash, fileNameFor } from './storage';
+
+describe('guardar archivo', () => {
+    it('el nombre del archivo sale del primer nodo, sin acentos, con fecha', () => {
+        const nodes = [{ data: { label: 'Proyecto Escolar: Ciencias\nsegunda línea' } }];
+        expect(fileNameFor(nodes, new Date(2026, 11, 1))).toBe('proyecto-escolar-ciencias-2026-12-01.json');
+    });
+
+    it('si no hay texto, usa «diagrama»', () => {
+        expect(fileNameFor([{ data: { label: '' } }], new Date(2026, 0, 5))).toBe('diagrama-2026-01-05.json');
+        expect(fileNameFor([], new Date(2026, 0, 5))).toBe('diagrama-2026-01-05.json');
+    });
+
+    it('la huella ignora la selección pero detecta cambios reales', () => {
+        const a = [{ id: 'n', position: { x: 0, y: 0 }, data: { label: 'A' } }];
+        const selected = [{ ...a[0], selected: true }];
+        const moved = [{ ...a[0], position: { x: 10, y: 0 } }];
+        expect(diagramHash(a, [])).toBe(diagramHash(selected, []));
+        expect(diagramHash(a, [])).not.toBe(diagramHash(moved, []));
+    });
+});

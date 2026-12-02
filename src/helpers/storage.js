@@ -37,11 +37,60 @@ const download = (href, filename) => {
     a.click();
 };
 
+// ---------- ¿Los cambios ya están en un archivo? ----------
+// Guardamos una "huella" del diagrama cada vez que se guarda o se abre un archivo .json.
+// Si la huella actual es distinta, hay cambios que solo viven en este navegador.
+const FILE_HASH_KEY = 'diagram-app:last-file-hash';
+
+// Huella rápida (djb2) del contenido; no hace falta que sea criptográfica.
+export const diagramHash = (nodes, edges) => {
+    const text = JSON.stringify(serialize(nodes, edges));
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+};
+
+export const getFileHash = () => {
+    try {
+        return localStorage.getItem(FILE_HASH_KEY);
+    } catch {
+        return null;
+    }
+};
+
+export const setFileHash = (hash) => {
+    try {
+        localStorage.setItem(FILE_HASH_KEY, hash);
+    } catch {
+        // sin almacenamiento: el indicador de "sin guardar" simplemente no se recuerda
+    }
+};
+
+/** Nombre de archivo a partir del primer nodo: "Proyecto escolar" → proyecto-escolar-2026-12-01.json */
+export const fileNameFor = (nodes, date = new Date()) => {
+    const label = nodes.find((n) => n.data?.label?.trim())?.data.label ?? 'diagrama';
+    const slug =
+        label
+            .split('\n')[0]
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40) || 'diagrama';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${slug}-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+};
+
+/** Descarga el diagrama como .json y devuelve el nombre del archivo. */
 export const exportJson = (nodes, edges) => {
+    const name = fileNameFor(nodes);
     const blob = new Blob([JSON.stringify(serialize(nodes, edges), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    download(url, 'diagrama.json');
+    download(url, name);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFileHash(diagramHash(nodes, edges));
+    return name;
 };
 
 // FileReader en lugar de file.text(): funciona también en Safari antiguos.
