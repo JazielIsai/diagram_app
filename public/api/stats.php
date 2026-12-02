@@ -88,8 +88,9 @@ if ($config && $loggedIn) {
             'Hoy: ' . $one("SELECT COUNT(*) FROM events WHERE event = 'page_view' AND day = ?", [$today])],
         ['Usaron el editor', $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE path = '/editor' AND day >= ?", [$from]),
             'Personas que abrieron /editor'],
-        ['Imágenes descargadas', $one("SELECT COUNT(*) FROM events WHERE event = 'export_png' AND day >= ?", [$from]),
-            'Por ' . $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE event = 'export_png' AND day >= ?", [$from]) . ' personas'],
+        ['Descargas (PNG y PDF)', $one("SELECT COUNT(*) FROM events WHERE event IN ('export_png', 'export_pdf') AND day >= ?", [$from]),
+            'PNG: ' . $one("SELECT COUNT(*) FROM events WHERE event = 'export_png' AND day >= ?", [$from])
+            . ' · PDF: ' . $one("SELECT COUNT(*) FROM events WHERE event = 'export_pdf' AND day >= ?", [$from])],
         ['Clics en donar', $one("SELECT COUNT(*) FROM events WHERE event = 'donate_click' AND day >= ?", [$from]),
             'Por ' . $one("SELECT COUNT(DISTINCT visitor) FROM events WHERE event = 'donate_click' AND day >= ?", [$from]) . ' personas'],
     ];

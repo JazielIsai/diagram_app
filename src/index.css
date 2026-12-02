@@ -431,3 +431,5 @@ a.btn { text-decoration: none; }
   .textdlg__editor textarea { min-height: 180px; }
   .textdlg__preview .gallery__thumb { height: 240px; flex: none; }
 }
+.btn--primary-outline { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.btn--primary-outline:hover:not(:disabled) { background: #eff6ff !important; }

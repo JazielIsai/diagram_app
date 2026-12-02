@@ -28,6 +28,7 @@ export const Toolbar = ({
     hasNodes,
     onClear,
     onExportPng,
+    onExportPdf,
     onExportJson,
     onImport,
 }) => {
@@ -97,6 +98,7 @@ export const Toolbar = ({
                 <button className="btn" onClick={() => fileRef.current?.click()} title="Abrir un archivo .json">Abrir</button>
                 <button className="btn" onClick={onExportJson} title="Guardar como .json para editarlo después">Guardar</button>
                 <button className="btn btn--primary" onClick={onExportPng} title="Descargar imagen PNG">Exportar PNG</button>
+                <button className="btn btn--primary-outline" onClick={onExportPdf} title="Descargar PDF tamaño carta, listo para imprimir">PDF</button>
                 <DonateButton />
                 <input
                     ref={fileRef}

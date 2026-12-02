@@ -26,7 +26,7 @@ import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../
 import { autoLayout } from '../helpers/autoLayout';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
 import { track } from '../helpers/analytics';
-import { exportJson, exportPng, loadSaved, readJsonFile, saveLocal } from '../helpers/storage';
+import { exportJson, exportPdf, exportPng, loadSaved, readJsonFile, saveLocal } from '../helpers/storage';
 
 const nodeTypes = { shape: ShapeNode };
 const SHAPE_MIME = 'application/x-diagram-shape';
@@ -316,20 +316,33 @@ export const Editor = () => {
         }
     };
 
-    const onExportPng = async () => {
+    // PNG y PDF: se quita la selección antes de dibujar para que el contorno azul no salga en el archivo.
+    const exportAs = async (format) => {
         const current = rf.getNodes();
         if (current.length === 0) {
             errorDialog('No hay nada que exportar', 'Agrega al menos un nodo al diagrama.');
             return;
         }
+        if (current.some((n) => n.selected) || rf.getEdges().some((e) => e.selected)) {
+            setNodes((ns) => ns.map((n) => (n.selected ? { ...n, selected: false } : n)));
+            setEdges((es) => es.map((e) => (e.selected ? { ...e, selected: false } : e)));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
         try {
-            await exportPng(current);
-            toast('Imagen descargada');
-            track('export_png');
+            if (format === 'pdf') {
+                await exportPdf(rf.getNodes());
+                toast('PDF descargado');
+            } else {
+                await exportPng(rf.getNodes());
+                toast('Imagen descargada');
+            }
+            track(format === 'pdf' ? 'export_pdf' : 'export_png');
         } catch (err) {
-            errorDialog('No se pudo exportar la imagen', err.message);
+            errorDialog(`No se pudo exportar el ${format.toUpperCase()}`, err.message);
         }
     };
+    const onExportPng = () => exportAs('png');
+    const onExportPdf = () => exportAs('pdf');
 
     const onExportJson = () => {
         exportJson(rf.getNodes(), rf.getEdges());
@@ -430,6 +443,7 @@ export const Editor = () => {
                     hasNodes={nodes.length > 0}
                     onClear={onClear}
                     onExportPng={onExportPng}
+                    onExportPdf={onExportPdf}
                     onExportJson={onExportJson}
                     onImport={onImport}
                 />
