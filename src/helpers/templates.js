@@ -349,6 +349,45 @@ const salesProcess = {
     ],
 };
 
+const bugReport = {
+    nodes: [
+        centered('report', 'terminal', 'Reporte de error', 300, 0, 'red'),
+        centered('reproduce', 'process', 'Reproducir el problema', 300, 120, 'blue', { w: 190, h: 60 }),
+        centered('confirmed', 'decision', '¿Se reproduce?', 300, 270),
+        centered('details', 'process', 'Pedir más datos', 20, 430, 'yellow'),
+        centered('fix', 'process', 'Corregir código', 580, 430, 'purple'),
+        centered('test', 'process', 'Probar corrección', 580, 550, 'blue'),
+        centered('done', 'terminal', 'Publicar solución', 580, 670, 'green'),
+    ],
+    edges: [
+        edge('report', 'reproduce'), edge('reproduce', 'confirmed'),
+        edge('confirmed', 'details', { sourceHandle: 'l', targetHandle: 't', label: 'No' }),
+        edge('details', 'reproduce', { sourceHandle: 't', targetHandle: 'l' }),
+        edge('confirmed', 'fix', { sourceHandle: 'r', targetHandle: 't', label: 'Sí' }),
+        edge('fix', 'test'), edge('test', 'done'),
+    ],
+};
+
+const appOnboarding = {
+    nodes: [
+        centered('start', 'terminal', 'Primer ingreso', 300, 0),
+        centered('welcome', 'process', 'Mostrar bienvenida', 300, 120, 'blue'),
+        centered('tour', 'decision', '¿Quiere ver la guía?', 300, 270),
+        centered('show', 'process', 'Mostrar pasos básicos', 20, 430, 'purple', { w: 190, h: 60 }),
+        centered('skip', 'process', 'Ir al panel', 580, 430, 'gray'),
+        centered('first', 'process', 'Crear primer proyecto', 300, 580, 'green', { w: 190, h: 60 }),
+        centered('end', 'terminal', 'Empezar a usar la app', 300, 700, 'green', { w: 210, h: 55 }),
+    ],
+    edges: [
+        edge('start', 'welcome'), edge('welcome', 'tour'),
+        edge('tour', 'show', { sourceHandle: 'l', targetHandle: 't', label: 'Sí' }),
+        edge('tour', 'skip', { sourceHandle: 'r', targetHandle: 't', label: 'No' }),
+        edge('show', 'first', { sourceHandle: 'b', targetHandle: 'l' }),
+        edge('skip', 'first', { sourceHandle: 'b', targetHandle: 'r' }),
+        edge('first', 'end'),
+    ],
+};
+
 export const TEMPLATE_NICHES = [
     { id: 'educacion', label: 'Educación', description: 'Mapas y planes para clases y estudio.' },
     { id: 'proyectos', label: 'Proyectos', description: 'Decisiones, etapas y riesgos de trabajo.' },
@@ -371,4 +410,6 @@ export const TEMPLATES = {
     customerService: { niche: 'negocios', label: 'Atención al cliente', description: 'Registra, resuelve y da seguimiento a consultas.', ...customerService },
     salesProcess: { niche: 'negocios', label: 'Proceso de ventas', description: 'De la primera consulta al cierre de la venta.', ...salesProcess },
     login: { niche: 'tecnologia', label: 'Inicio de sesión', description: 'Flujo de una app con validación y 2 pasos.', ...login },
+    bugReport: { niche: 'tecnologia', label: 'Reporte de error', description: 'Reproduce, corrige y publica una solución.', ...bugReport },
+    appOnboarding: { niche: 'tecnologia', label: 'Bienvenida de una app', description: 'Guía al usuario durante su primer ingreso.', ...appOnboarding },
 };
