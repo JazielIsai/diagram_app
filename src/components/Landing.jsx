@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import '../landing.css';
 import { Link } from '../router';
 import { TEMPLATE_NICHES, TEMPLATES } from '../helpers/templates';
@@ -5,6 +6,25 @@ import { Thumbnail } from './TemplateGallery';
 import { DonateButton, DonateOptions } from './DonateButton';
 import { DONATION_LINKS, REPO_URL } from '../config';
 import { SiteFooter, SiteNav } from './SiteLayout';
+import { TemplatePreview } from './TemplatePreview';
+import { RequestForm } from './RequestForm';
+
+const PACKS = [
+    {
+        id: 'educacion',
+        title: 'Colección para Educación',
+        description: 'Mapas conceptuales, mapas mentales y planes que puedes adaptar a tus clases o tareas.',
+        examples: ['conceptMap', 'mindMap', 'waterCycle', 'studyPlan'],
+        service: 'paquete-educacion',
+    },
+    {
+        id: 'negocios',
+        title: 'Colección para Negocios',
+        description: 'Organiza equipos, analiza ideas y explica procesos de atención o ventas.',
+        examples: ['orgChart', 'foda', 'customerService', 'salesProcess'],
+        service: 'paquete-negocios',
+    },
+];
 
 const FEATURES = [
     { icon: '◆', title: 'Formas para todo', text: 'Procesos, decisiones, inicio/fin, conceptos y notas, en 8 colores.' },
@@ -29,6 +49,12 @@ const SUPPORT = [
 
 export const Landing = () => {
     const hero = TEMPLATES.workflow;
+    const [previewKey, setPreviewKey] = useState(null);
+    const [requestDraft, setRequestDraft] = useState(null);
+    const request = (draft) => {
+        setRequestDraft({ ...draft, id: Date.now() });
+        setTimeout(() => document.getElementById('solicitar')?.scrollIntoView({ behavior: 'smooth' }), 0);
+    };
 
     return (
         <div className="landing">
@@ -71,7 +97,7 @@ export const Landing = () => {
             <section id="plantillas" className="lsection lsection--alt">
                 <div className="lcontainer">
                     <h2>Empieza con una plantilla</h2>
-                    <p className="lsection__lead">Haz clic en cualquiera para abrirla en el editor.</p>
+                    <p className="lsection__lead">Mira un ejemplo o abre la plantilla gratis en el editor.</p>
                     <nav className="niche-links" aria-label="Ir a un nicho">
                         {TEMPLATE_NICHES.map((niche) => (
                             <a key={niche.id} href={`#plantillas-${niche.id}`}>{niche.label}</a>
@@ -85,15 +111,54 @@ export const Landing = () => {
                             </div>
                             <div className="ltemplates">
                                 {Object.entries(TEMPLATES).filter(([, t]) => t.niche === niche.id).map(([key, t]) => (
-                                    <Link key={key} to={`/editor?plantilla=${key}`} className="gallery__card">
-                                        <Thumbnail nodes={t.nodes} edges={t.edges} />
+                                    <article key={key} className="gallery__card example-card">
+                                        <button type="button" className="example-card__preview" onClick={() => setPreviewKey(key)} aria-label={`Ver ejemplo: ${t.label}`}>
+                                            <Thumbnail nodes={t.nodes} edges={t.edges} />
+                                        </button>
                                         <span className="gallery__name">{t.label}</span>
                                         <span className="gallery__desc">{t.description}</span>
-                                    </Link>
+                                        <div className="example-card__actions">
+                                            <button type="button" onClick={() => setPreviewKey(key)}>Ver ejemplo</button>
+                                            <Link to={`/editor?plantilla=${key}`}>Usar gratis →</Link>
+                                        </div>
+                                    </article>
                                 ))}
                             </div>
                         </div>
                     ))}
+                </div>
+            </section>
+
+            <section id="paquetes" className="lsection lcontainer packs-section">
+                <h2>Colecciones por nicho</h2>
+                <p className="lsection__lead">Explora las muestras gratuitas. Los paquetes especializados están en preparación; puedes decirnos cuáles necesitas.</p>
+                <div className="packs-grid">
+                    {PACKS.map((pack) => (
+                        <article className="pack-card" key={pack.id}>
+                            <span className="pack-card__status">En preparación</span>
+                            <h3>{pack.title}</h3>
+                            <p>{pack.description}</p>
+                            <p className="pack-card__label">Muestras que ya puedes usar:</p>
+                            <ul>
+                                {pack.examples.map((key) => <li key={key}>{TEMPLATES[key].label}</li>)}
+                            </ul>
+                            <div className="pack-card__actions">
+                                <a className="btn" href={`#plantillas-${pack.id}`}>Ver muestras</a>
+                                <button type="button" className="btn btn--primary" onClick={() => request({ service: pack.service, niche: pack.id })}>Consultar paquete</button>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+
+            <section id="solicitar" className="lsection lsection--alt request-section">
+                <div className="lcontainer request-section__inner">
+                    <div>
+                        <h2>¿Necesitas un diagrama a tu medida?</h2>
+                        <p>Cuéntanos el tema o proceso, para quién es y cuándo lo necesitas. Te responderemos con una propuesta antes de empezar.</p>
+                        <p>Podemos adaptar una plantilla o crear un diagrama nuevo. El editor seguirá siendo gratuito.</p>
+                    </div>
+                    <RequestForm key={requestDraft?.id ?? 'general'} draft={requestDraft} />
                 </div>
             </section>
 
@@ -149,6 +214,12 @@ export const Landing = () => {
             </section>
 
             <SiteFooter />
+            <TemplatePreview
+                templateKey={previewKey}
+                template={previewKey ? TEMPLATES[previewKey] : null}
+                onClose={() => setPreviewKey(null)}
+                onRequest={(template) => request({ service: 'adaptacion', niche: template.niche, template: template.label })}
+            />
         </div>
     );
 };

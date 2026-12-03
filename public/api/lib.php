@@ -18,7 +18,12 @@ const EVENTS = [
 
 // Valores aceptados en "detail" para cada evento (lo demás se descarta).
 const DETAILS = [
-    'template' => ['blank', 'workflow', 'conceptMap', 'mindMap', 'orgChart', 'pdca', 'login', 'project', 'foda'],
+    'template' => [
+        'blank', 'workflow', 'conceptMap', 'mindMap', 'orgChart', 'pdca', 'login', 'project', 'foda',
+        'waterCycle', 'studyPlan', 'projectDecision', 'projectRisks', 'customerService', 'salesProcess',
+        'bugReport', 'appOnboarding', 'patientJourney', 'architectureProject', 'drawingProcess',
+        'historyTimeline', 'leadershipFeedback', 'schedule', 'taskDashboard',
+    ],
     'donate_click' => ['paypal', 'mercadopago'],
 ];
 

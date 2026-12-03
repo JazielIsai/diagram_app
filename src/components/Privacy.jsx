@@ -5,7 +5,7 @@ import { REPO_URL } from '../config';
 import { isTrackingDisabled, setTrackingDisabled } from '../helpers/analytics';
 import { SiteFooter, SiteNav } from './SiteLayout';
 
-const UPDATED = '1 de diciembre de 2026';
+const UPDATED = '3 de diciembre de 2026';
 
 const TrackingToggle = () => {
     const [disabled, setDisabled] = useState(isTrackingDisabled);
@@ -65,9 +65,14 @@ export const Privacy = () => (
                     <li>El tipo de dispositivo (móvil, tableta o escritorio).</li>
                     <li>Solo el dominio desde donde llegaste, por ejemplo «google.com».</li>
                 </ul>
-                <p><b>No registramos</b> tu dirección IP, nombre, correo, ubicación ni el contenido de tus diagramas. Estos datos solo los ve el administrador del sitio y no se venden ni se comparten.</p>
+                <p><b>Las estadísticas no registran</b> tu dirección IP, nombre, correo, ubicación ni el contenido de tus diagramas. Estos datos solo los ve el administrador del sitio y no se venden ni se comparten.</p>
                 <TrackingToggle />
                 <p className="privacy__muted">También respetamos la opción «No rastrear» (Do Not Track) de tu navegador.</p>
+            </section>
+
+            <section>
+                <h2>Solicitudes de diagramas</h2>
+                <p>Si envías el formulario, recibimos por correo tu nombre, dirección de correo y la descripción que escribiste para responderte y preparar una propuesta. No incluyas información médica personal ni datos confidenciales. El mensaje pasa por el servicio de correo del alojamiento y llega a nuestro buzón; no lo añadimos a las estadísticas de visitas.</p>
             </section>
 
             <section>

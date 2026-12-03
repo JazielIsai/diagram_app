@@ -99,6 +99,16 @@ El SSL puede tardar unos minutos (a veces hasta unas horas) en activarse para un
 - <https://diagrama.isai-dev.com/editor> → el editor. **Recarga la página aquí**: si sale un 404,
   falta el `.htaccess` o quedó en otra carpeta.
 - Botón **♥ Apoyar** → debe abrir PayPal / Mercado Pago.
+- Formulario **A medida** → envía una solicitud de prueba y confirma que llegue a `code.isai.dev@gmail.com` (revisa también Spam).
+
+### Correo del formulario
+
+El formulario usa `api/contact.php` y la función `mail()` de PHP para enviar las solicitudes a `code.isai.dev@gmail.com`.
+En `public/api/config.php` configura `contact_from` con una dirección de tu dominio habilitada en Hostinger, por ejemplo una cuenta `no-reply@isai-dev.com`. No uses la dirección del visitante como remitente: aparece en `Reply-To` para que puedas contestarle.
+
+Hostinger limita `mail()` y su entrega puede fallar o terminar en Spam. Si el servidor rechaza el envío, el formulario muestra un error. Antes de publicar el servicio, comprueba una solicitud real desde el sitio; si no llega, configura SMTP con una cuenta del dominio. En desarrollo con Vite no hay PHP, por lo que el envío se prueba en Hostinger.
+
+Los paquetes de Educación y Negocios aparecen como **en preparación** hasta que tengas los archivos finales y enlaces de venta. El botón **Consultar paquete** envía una solicitud, no cobra al visitante.
 
 ## Estadísticas de visitas
 

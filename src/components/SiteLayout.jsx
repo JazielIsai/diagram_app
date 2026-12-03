@@ -14,6 +14,8 @@ export const SiteNav = () => (
             <div className="lnav__links">
                 <a href="/#funciones">Funciones</a>
                 <a href="/#plantillas">Plantillas</a>
+                <a href="/#paquetes">Paquetes</a>
+                <a href="/#solicitar">A medida</a>
                 <Link to="/guia">Guía</Link>
                 <a href="/#apoyar">Apoyar</a>
             </div>
@@ -29,6 +31,8 @@ export const SiteFooter = () => (
             <div className="lnav__links">
                 <Link to="/editor">Editor</Link>
                 <Link to="/guia">Guía</Link>
+                <a href="/#paquetes">Paquetes</a>
+                <a href="/#solicitar">A medida</a>
                 <a href="/#apoyar">Apoyar</a>
                 <Link to="/privacidad">Privacidad</Link>
                 {REPO_URL && (

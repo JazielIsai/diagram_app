@@ -8,4 +8,7 @@ return [
 
     // Zona horaria para agrupar las visitas por día.
     'timezone' => 'America/Mexico_City',
+
+    // Remitente del formulario. Usa una cuenta del dominio configurada en Hostinger.
+    'contact_from' => 'no-reply@isai-dev.com',
 ];
