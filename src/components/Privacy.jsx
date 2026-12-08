@@ -52,7 +52,8 @@ export const Privacy = () => (
                 <ul>
                     <li>Se guardan <b>solo en tu navegador</b> (almacenamiento local). <b>Nunca se envían</b> a nuestro servidor.</li>
                     <li>Si borras los datos de tu navegador o usas otro dispositivo, no los verás. Usa <b>Guardar (.json)</b> para respaldarlos.</li>
-                    <li>Las imágenes PNG y los PDF que exportas se generan en tu propio equipo.</li>
+                    <li>Las imágenes PNG, los PDF y los SVG que exportas se generan en tu propio equipo.</li>
+                    <li>Si usas <b>Compartir</b>, el diagrama viaja <b>dentro del enlace</b> (después del «#»). Esa parte nunca se envía a nuestro servidor: solo la ve quien recibe el enlace.</li>
                 </ul>
             </section>
 

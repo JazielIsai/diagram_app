@@ -9,7 +9,7 @@ const SECTIONS = [
     { id: 'conectar', title: '4. Conectar ideas' },
     { id: 'estilo', title: '5. Colores, formas y orden' },
     { id: 'guardar', title: '6. Guardar y seguir después' },
-    { id: 'descargar', title: '7. Descargar PNG o PDF' },
+    { id: 'descargar', title: '7. Descargar y compartir' },
     { id: 'celular', title: '8. En el celular' },
     { id: 'atajos', title: '9. Atajos de teclado' },
     { id: 'preguntas', title: '10. Preguntas frecuentes' },
@@ -57,7 +57,7 @@ export const Guide = () => (
                     <ol className="guide__steps">
                         <li><b>Escribir como lista</b>: escribes tus ideas y el diagrama se arma solo (lo más rápido).</li>
                         <li><b>Plantillas</b>: eliges un diagrama de ejemplo (flujo, mapa conceptual, organigrama, FODA…) y lo cambias a tu gusto.</li>
-                        <li><b>Desde cero</b>: haz <b>doble clic</b> en cualquier parte del lienzo, o toca una forma de la barra de arriba.</li>
+                        <li><b>Desde cero</b>: haz <b>doble clic</b> en cualquier parte del lienzo, o toca una forma de la barra de arriba. Para empezar un diagrama nuevo, elige <b>Plantillas → En blanco</b>.</li>
                     </ol>
                     <Shot src="01-empezar.jpg" alt="El editor vacío con los botones para empezar" />
                     <Shot src="02-plantillas.jpg" alt="La galería de plantillas" />
@@ -126,6 +126,8 @@ Corregir -> Revisar tarea`}</pre>
                         <li>Para cambiar varios a la vez, mantén <Kbd>Shift</Kbd> y arrastra para seleccionarlos.</li>
                         <li><b>⇣ Ordenar</b> acomoda todo automáticamente de arriba hacia abajo; <b>⇢</b> lo acomoda de izquierda a derecha.</li>
                         <li>¿Te equivocaste? <b>↶ Deshacer</b> (<Kbd>Ctrl</Kbd> + <Kbd>Z</Kbd>) y <b>↷ Rehacer</b>.</li>
+                        <li><b>Copiar y pegar</b>: <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd> y <Kbd>Ctrl</Kbd> + <Kbd>V</Kbd> copian nodos con sus conexiones, incluso a otro diagrama abierto en otra pestaña. Si pegas una lista de texto, se convierte en nodos.</li>
+                        <li><b>Modo oscuro</b>: el botón <b>☾</b> de la barra cambia el editor a colores oscuros (☀ para volver). Tus descargas siempre salen con fondo blanco.</li>
                         <li>Usa la rueda del mouse (o pellizca en el celular) para acercar y alejar.</li>
                     </ul>
                     <Shot src="05-panel.jpg" alt="Panel de un nodo: texto, forma y color" />
@@ -176,17 +178,31 @@ Corregir -> Revisar tarea`}</pre>
                 </section>
 
                 <section id="descargar">
-                    <h2>7. Descargar PNG o PDF</h2>
+                    <h2>7. Descargar y compartir</h2>
+                    <h3>⤓ Descargar</h3>
+                    <p>Presiona <b>⤓ Descargar</b> y elige el formato:</p>
                     <ul>
-                        <li><b>⤓ PNG</b>: una imagen para pegar en presentaciones, documentos o mandar por WhatsApp.</li>
-                        <li><b>⤓ PDF</b>: una hoja tamaño carta lista para <b>imprimir</b> o entregar. Se pone en horizontal o vertical según tu diagrama.</li>
-                        <li>Se descarga el diagrama completo, aunque no quepa en la pantalla.</li>
+                        <li><b>Imagen PNG</b>: para pegar en presentaciones, documentos o mandar por WhatsApp.</li>
+                        <li><b>PDF tamaño carta</b>: listo para <b>imprimir</b> o entregar. Se pone en horizontal o vertical según tu diagrama.</li>
+                        <li><b>SVG vectorial</b>: se ve nítido a cualquier tamaño y se puede editar en <b>Figma, Illustrator, Inkscape o Canva</b> (formas, líneas y textos editables).</li>
                     </ul>
                     <p className="guide__muted">
-                        Ojo: el PNG y el PDF son para ver o imprimir; <b>no se pueden volver a editar</b>. Para seguir
-                        editando, guarda también el archivo <code>.json</code>.
+                        Se descarga el diagrama completo, aunque no quepa en la pantalla. Ojo: PNG, PDF y SVG son para ver o
+                        imprimir; para seguir editando en esta app, guarda también el archivo <code>.json</code>.
                     </p>
-                    <Shot src="09-exportar.jpg" alt="Botones Guardar archivo, PNG y PDF" />
+                    <Shot src="09-exportar.jpg" alt="El menú Descargar con PNG, PDF y SVG" narrow />
+
+                    <h3>↗ Compartir por enlace</h3>
+                    <ol className="guide__steps">
+                        <li>Presiona <b>↗ Compartir</b> y luego <b>Copiar enlace</b> (en el celular también puedes usar <b>Compartir…</b>).</li>
+                        <li>Pega el enlace en WhatsApp, correo o donde quieras.</li>
+                        <li>Quien lo abra verá tu diagrama y podrá editar <b>su propia copia</b>: sus cambios no modifican el tuyo.</li>
+                    </ol>
+                    <p className="guide__muted">
+                        El enlace es una «foto» del momento: si después cambias tu diagrama, vuelve a compartir. El diagrama
+                        viaja dentro del enlace; no se guarda en ningún servidor.
+                    </p>
+                    <Shot src="11-compartir.jpg" alt="La ventana para copiar el enlace del diagrama" narrow />
                 </section>
 
                 <section id="celular">
@@ -194,7 +210,7 @@ Corregir -> Revisar tarea`}</pre>
                     <ul>
                         <li><b>Toca dos veces</b> el lienzo para crear un nodo, o un nodo para editar su texto.</li>
                         <li>Toca un nodo y usa los <b>＋</b> para crear nodos conectados.</li>
-                        <li>La barra de arriba se <b>desliza</b> hacia los lados: ahí están Guardar archivo, PNG, PDF y más.</li>
+                        <li>La barra de arriba se <b>desliza</b> hacia los lados: ahí están Guardar archivo, Descargar, Compartir y más.</li>
                         <li>Pellizca para acercar o alejar, y arrastra con un dedo para moverte.</li>
                         <li>Para trabajos largos, te recomendamos <b>✎ Escribir como lista</b>: es mucho más cómodo con el teclado del celular.</li>
                     </ul>
@@ -210,6 +226,7 @@ Corregir -> Revisar tarea`}</pre>
                             <tr><td>Salto de línea al escribir</td><td><Kbd>Shift</Kbd> + <Kbd>Enter</Kbd></td></tr>
                             <tr><td>Deshacer / Rehacer</td><td><Kbd>Ctrl</Kbd> + <Kbd>Z</Kbd> / <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Z</Kbd></td></tr>
                             <tr><td>Duplicar selección</td><td><Kbd>Ctrl</Kbd> + <Kbd>D</Kbd></td></tr>
+                            <tr><td>Copiar / cortar / pegar</td><td><Kbd>Ctrl</Kbd> + <Kbd>C</Kbd> / <Kbd>X</Kbd> / <Kbd>V</Kbd></td></tr>
                             <tr><td>Borrar</td><td><Kbd>Supr</Kbd> o <Kbd>⌫</Kbd></td></tr>
                             <tr><td>Seleccionar varios</td><td><Kbd>Shift</Kbd> + arrastrar</td></tr>
                             <tr><td>Crear diagrama desde la ventana Escribir</td><td><Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd></td></tr>
@@ -227,6 +244,10 @@ Corregir -> Revisar tarea`}</pre>
                     <details>
                         <summary>¿Puedo seguir mi diagrama en otra computadora?</summary>
                         <p>Sí: en la primera, presiona <b>Guardar archivo</b>; lleva ese <code>.json</code> a la otra computadora y ábrelo con <b>Abrir archivo</b>.</p>
+                    </details>
+                    <details>
+                        <summary>¿Cómo le paso mi diagrama a otra persona?</summary>
+                        <p>Con <b>↗ Compartir</b> le mandas un enlace y abre una copia editable. También puedes enviarle el archivo <code>.json</code> para que lo abra con <b>Abrir archivo</b>.</p>
                     </details>
                     <details>
                         <summary>Abrí un PNG o PDF y no puedo editarlo, ¿por qué?</summary>
