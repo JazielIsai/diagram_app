@@ -128,6 +128,39 @@ plantillas más usadas, de dónde llegan, dispositivos y clics en donar (7, 30 o
 1. `npm run hostinger`
 2. En el administrador de archivos, borra la carpeta `assets/` vieja (y `static/`, si existe de una versión anterior) y sube y extrae el nuevo `.zip`
    (reemplaza los archivos).
-3. ⚠️ **Nunca borres la carpeta `api/data/`**: ahí están tus estadísticas.
+3. ⚠️ **Nunca borres la carpeta `api/data/`**: ahí están tus estadísticas y sus respaldos mensuales.
 
 Los diagramas de tus usuarios **no se pierden** al actualizar: están guardados en su navegador.
+
+## Mantenimiento
+
+### Cada mes (5 minutos): respaldo de estadísticas
+
+- El servidor guarda **solo** una copia de las estadísticas cada mes (`api/data/backups`, se conservan las
+  últimas 12). Aun así, conviene tener una copia **fuera** del servidor.
+- Entra al panel (`/api/stats.php`): si pasaron más de 30 días sin descargar un respaldo, verás un aviso.
+- Presiona **Descargar respaldo** y guarda el archivo `.sqlite` en tu computadora o en Drive.
+- Al final del panel, en **Respaldos**, puedes bajar cualquiera de las copias mensuales.
+
+### Cada 2 o 3 meses (20 minutos): actualizar dependencias
+
+```bash
+git switch -c actualizar-dependencias
+npm outdated                # qué hay nuevo
+npm update                  # solo versiones compatibles (sin cambios grandes)
+npm audit --omit=dev        # debe terminar en "found 0 vulnerabilities"
+npm test                    # todas las pruebas deben pasar
+npm run dev                 # prueba a mano: crear un diagrama, Descargar PNG/PDF/SVG, Compartir
+npm run hostinger           # paquete nuevo para subir
+```
+
+Si todo funciona, sube la rama, fusiónala con un pull request y publica el `.zip`.
+
+Notas:
+
+- `html-to-image` está **fijado en 1.11.11 a propósito**: es la versión que recomienda React Flow para exportar
+  imágenes. No la actualices a menos que la documentación de React Flow lo indique.
+- Las actualizaciones **mayores** (por ejemplo React 19, Vite 8, `@xyflow/react` 13) pueden cambiar cómo funcionan
+  las cosas: hazlas una por una, en su propia rama, y prueba bien antes de publicar.
+- Si `npm audit` muestra un problema que `npm update` no corrige, revisa si lo resuelve una versión mayor de esa
+  librería y pruébala igual que arriba.

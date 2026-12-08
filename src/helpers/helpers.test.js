@@ -126,3 +126,42 @@ describe('guardar archivo', () => {
         expect(diagramHash(a, [])).not.toBe(diagramHash(moved, []));
     });
 });
+
+import { buildClip, clipToText, instantiateClip, parseClip } from './clipboard';
+
+describe('copiar y pegar', () => {
+    const nodes = [
+        { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A', color: 'red' }, selected: true },
+        { id: 'b', position: { x: 200, y: 0 }, data: { label: 'B' }, selected: true },
+    ];
+    const edges = [
+        { id: 'e1', source: 'a', target: 'b', label: 'sí', selected: true },
+        { id: 'e2', source: 'b', target: 'z' }, // va a un nodo que no se copió
+    ];
+
+    it('copia los nodos y solo las conexiones entre ellos', () => {
+        const clip = buildClip(nodes, edges);
+        expect(clip.nodes).toHaveLength(2);
+        expect(clip.edges.map((e) => e.id)).toEqual(['e1']);
+        expect(clip.nodes[0].selected).toBeUndefined();
+    });
+
+    it('el texto copiado se reconoce; el texto normal no', () => {
+        const text = clipToText(buildClip(nodes, edges));
+        expect(parseClip(text)).not.toBeNull();
+        expect(parseClip('Hola mundo')).toBeNull();
+        expect(parseClip('{"otra":"cosa"}')).toBeNull();
+        expect(parseClip('{roto')).toBeNull();
+    });
+
+    it('al pegar crea IDs nuevos, desplaza y conserva estilos y conexiones', () => {
+        const pasted = instantiateClip(buildClip(nodes, edges), 40);
+        const ids = pasted.nodes.map((n) => n.id);
+        expect(ids).not.toContain('a');
+        expect(pasted.nodes[0].position).toEqual({ x: 40, y: 40 });
+        expect(pasted.nodes[0].data.color).toBe('red');
+        expect(pasted.edges[0].source).toBe(ids[0]);
+        expect(pasted.edges[0].target).toBe(ids[1]);
+        expect(pasted.edges[0].label).toBe('sí');
+    });
+});
