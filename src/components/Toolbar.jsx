@@ -33,6 +33,8 @@ export const Toolbar = ({
     onExportJson,
     onImport,
     unsaved,
+    theme,
+    onToggleTheme,
 }) => {
     const fileRef = useRef(null);
 
@@ -110,6 +112,14 @@ export const Toolbar = ({
                 </button>
                 <button className="btn btn--primary" onClick={onExportPng} title="Descargar imagen PNG">⤓ PNG</button>
                 <button className="btn btn--primary-outline" onClick={onExportPdf} title="Descargar PDF tamaño carta, listo para imprimir">⤓ PDF</button>
+                <button
+                    className="btn btn--icon"
+                    onClick={onToggleTheme}
+                    title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                    aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                >
+                    {theme === 'dark' ? '☀' : '☾'}
+                </button>
                 <GuideLink />
                 <DonateButton />
                 <input

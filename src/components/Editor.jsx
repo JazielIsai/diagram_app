@@ -21,6 +21,7 @@ import { GuideLink, SaveNotice } from './SaveNotice';
 import { EditorContext } from './EditorContext';
 import { useHistory } from '../hooks/useHistory';
 import { IS_TOUCH, useDoubleTap, wasRecentDoubleTap } from '../hooks/useDoubleTap';
+import { useTheme, withLightTheme } from '../hooks/useTheme';
 import { COLORS, createNode, DEFAULT_EDGE_OPTIONS, SHAPES, uid } from '../helpers/shapes';
 import { TEMPLATES } from '../helpers/templates';
 import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../helpers/layout';
@@ -58,6 +59,7 @@ export const Editor = () => {
     const closeText = useCallback(() => setTextOpen(false), []);
     const wrapperRef = useRef(null);
     const rf = useReactFlow();
+    const { theme, toggle: toggleTheme } = useTheme();
 
     // ---------- Historial ----------
     const getState = useCallback(() => ({ nodes: rf.getNodes(), edges: rf.getEdges() }), [rf]);
@@ -346,13 +348,12 @@ export const Editor = () => {
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         }
         try {
-            if (format === 'pdf') {
-                await exportPdf(rf.getNodes());
-                toast('PDF descargado');
-            } else {
-                await exportPng(rf.getNodes());
-                toast('Imagen descargada');
-            }
+            // Siempre con fondo blanco, aunque el editor esté en modo oscuro.
+            await withLightTheme(async () => {
+                if (format === 'pdf') await exportPdf(rf.getNodes());
+                else await exportPng(rf.getNodes());
+            });
+            toast(format === 'pdf' ? 'PDF descargado' : 'Imagen descargada');
             track(format === 'pdf' ? 'export_pdf' : 'export_png');
         } catch (err) {
             errorDialog(`No se pudo exportar el ${format.toUpperCase()}`, err.message);
@@ -468,6 +469,8 @@ export const Editor = () => {
                     onExportPdf={onExportPdf}
                     onExportJson={onExportJson}
                     unsaved={unsaved}
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
                     onImport={onImport}
                 />
                 <div className="workspace">
@@ -491,6 +494,7 @@ export const Editor = () => {
                             onNodeDragStart={snapshot}
                             onSelectionDragStart={snapshot}
                             onBeforeDelete={onBeforeDelete}
+                            colorMode={theme}
                             connectionMode={ConnectionMode.Loose}
                             deleteKeyCode={['Backspace', 'Delete']}
                             zoomOnDoubleClick={false}
