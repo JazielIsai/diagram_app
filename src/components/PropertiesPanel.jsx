@@ -44,6 +44,7 @@ const Shortcuts = () => IS_TOUCH ? <TouchShortcuts /> : (
             <li><kbd>Supr</kbd> / <kbd>⌫</kbd>: borrar</li>
             <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> rehacer</li>
             <li><kbd>Ctrl</kbd>+<kbd>D</kbd>: duplicar selección</li>
+            <li><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd>: copiar, cortar y pegar (también entre pestañas)</li>
         </ul>
         <p className="panel__muted">
             Se guarda solo en este navegador. Para seguir en otro momento o en otra computadora, usa{' '}

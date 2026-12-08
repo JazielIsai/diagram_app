@@ -26,6 +26,8 @@ import { COLORS, createNode, DEFAULT_EDGE_OPTIONS, SHAPES, uid } from '../helper
 import { TEMPLATES } from '../helpers/templates';
 import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../helpers/layout';
 import { autoLayout } from '../helpers/autoLayout';
+import { buildClip, clipToText, instantiateClip, parseClip, PASTE_OFFSET } from '../helpers/clipboard';
+import { parseDiagramText } from '../helpers/textToDiagram';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
 import { track } from '../helpers/analytics';
 import {
@@ -42,6 +44,8 @@ import {
 
 const nodeTypes = { shape: ShapeNode };
 const SHAPE_MIME = 'application/x-diagram-shape';
+// Ventanas que deben bloquear los atajos del lienzo (las notificaciones pequeñas no cuentan).
+const BLOCKING_DIALOG = '.modal, .swal2-popup:not(.swal2-toast)';
 
 const isTyping = (el) =>
     el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
@@ -272,6 +276,86 @@ export const Editor = () => {
         setEdges((es) => [...es.map((e) => ({ ...e, selected: false })), ...edgeCopies]);
     }, [rf, setNodes, setEdges, snapshot]);
 
+    // ---------- Copiar, cortar y pegar ----------
+    // Copia interna de respaldo (por si el navegador no deja leer el portapapeles) y cuántas veces se pegó.
+    const clipRef = useRef({ text: null, pastes: 0 });
+    const pasteHandledAt = useRef(0);
+
+    const copySelected = useCallback(
+        (cut = false) => {
+            const selected = rf.getNodes().filter((n) => n.selected);
+            if (selected.length === 0) return false;
+            const text = clipToText(buildClip(selected, rf.getEdges()));
+            clipRef.current = { text, pastes: 0 };
+            navigator.clipboard?.writeText(text).catch(() => {});
+            if (cut) {
+                rf.deleteElements({ nodes: selected });
+                toast(selected.length === 1 ? 'Nodo cortado' : `${selected.length} nodos cortados`);
+            } else {
+                toast(selected.length === 1 ? 'Nodo copiado' : `${selected.length} nodos copiados`);
+            }
+            return true;
+        },
+        [rf],
+    );
+
+    const pasteClip = useCallback(
+        (text) => {
+            const clip = parseClip(text);
+            if (!clip || clip.nodes.length === 0) return false;
+            // Pegar varias veces lo mismo va desplazando cada copia un poco más.
+            if (clipRef.current.text !== text) clipRef.current = { text, pastes: 0 };
+            clipRef.current.pastes += 1;
+            const { nodes: newNodes, edges: newEdges } = instantiateClip(clip, PASTE_OFFSET * clipRef.current.pastes);
+            snapshot();
+            setNodes((ns) => [...ns.map((n) => (n.selected ? { ...n, selected: false } : n)), ...newNodes]);
+            setEdges((es) => [...es.map((e) => (e.selected ? { ...e, selected: false } : e)), ...newEdges]);
+            return true;
+        },
+        [setNodes, setEdges, snapshot],
+    );
+
+    // Texto normal pegado en el lienzo: una línea = un nodo; varias líneas = diagrama (como «Escribir como lista»).
+    const pastePlainText = async (text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        if (!clean.includes('\n')) {
+            const label = clean.slice(0, 200);
+            const rect = wrapperRef.current.getBoundingClientRect();
+            const center = rf.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+            const def = SHAPES.process;
+            const spot = findFreeSpot(center, def, rf.getNodes());
+            const node = { ...createNode('process', { x: spot.x - def.width / 2, y: spot.y - def.height / 2 }), selected: true };
+            node.data = { ...node.data, label };
+            snapshot();
+            setNodes((ns) => [...ns.map((n) => (n.selected ? { ...n, selected: false } : n)), node]);
+            return;
+        }
+        const parsed = parseDiagramText(clean);
+        if (parsed.nodes.length === 0) return;
+        const laid = await autoLayout(parsed.nodes, parsed.edges, parsed.direction);
+        if (rf.getNodes().length === 0) replaceDiagram(laid);
+        else onTextApply(laid, 'append');
+        toast(`Se crearon ${laid.nodes.length} nodos desde el texto pegado`);
+    };
+
+    useEffect(() => {
+        const onPaste = (e) => {
+            if (isTyping(e.target) || document.querySelector(BLOCKING_DIALOG)) return;
+            pasteHandledAt.current = Date.now();
+            const text = e.clipboardData?.getData('text/plain') ?? '';
+            e.preventDefault();
+            if (pasteClip(text)) return;
+            if (!text && clipRef.current.text) {
+                pasteClip(clipRef.current.text);
+                return;
+            }
+            pastePlainText(text);
+        };
+        window.addEventListener('paste', onPaste);
+        return () => window.removeEventListener('paste', onPaste);
+    });
+
     // ---------- Archivo / plantillas ----------
     const replaceDiagram = useCallback(
         (data) => {
@@ -422,7 +506,7 @@ export const Editor = () => {
             const onCanvas = e.target === document.body || e.target.closest?.('.react-flow');
             if (!mod && !e.altKey && onCanvas && ['Tab', 'Enter', 'F2'].includes(e.key)) {
                 const selected = rf.getNodes().filter((n) => n.selected);
-                if (selected.length === 1 && !document.querySelector('.modal, .swal2-container')) {
+                if (selected.length === 1 && !document.querySelector(BLOCKING_DIALOG)) {
                     e.preventDefault();
                     const id = selected[0].id;
                     if (e.key === 'Tab') addConnected(id, e.shiftKey ? 'left' : 'right');
@@ -442,11 +526,19 @@ export const Editor = () => {
             } else if (key === 'd') {
                 e.preventDefault();
                 duplicateSelected();
+            } else if (key === 'c' || key === 'x') {
+                // Solo si no hay texto seleccionado en la página (para no romper copiar texto normal).
+                if (!window.getSelection()?.toString() && copySelected(key === 'x')) e.preventDefault();
+            } else if (key === 'v') {
+                const pressedAt = Date.now();
+                setTimeout(() => {
+                    if (pasteHandledAt.current < pressedAt && clipRef.current.text) pasteClip(clipRef.current.text);
+                }, 150);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [undo, redo, duplicateSelected, rf, addConnected, addSibling]);
+    }, [undo, redo, duplicateSelected, rf, addConnected, addSibling, copySelected, pasteClip]);
 
     const selectedNodes = nodes.filter((n) => n.selected);
     const selectedEdges = edges.filter((e) => e.selected);
