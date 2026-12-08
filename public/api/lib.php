@@ -84,3 +84,73 @@ function e(?string $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
+
+// ---------- Respaldos ----------
+// Cada mes se guarda sola una copia de la base de datos en data/backups (se conservan las últimas 12).
+// data/.htaccess impide descargarlas desde el navegador; solo se bajan desde el panel con contraseña.
+const BACKUP_KEEP = 12;
+
+function backups_dir(): string
+{
+    $dir = __DIR__ . '/data/backups';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    return $dir;
+}
+
+/** Crea la copia del mes en curso si todavía no existe. Devuelve la ruta creada o null. */
+function ensure_monthly_backup(): ?string
+{
+    $dir = backups_dir();
+    $file = $dir . '/estadisticas-' . date('Y-m') . '.sqlite';
+    if (is_file($file)) {
+        return null;
+    }
+    $lock = fopen($dir . '/.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+        return null; // otra visita ya la está creando
+    }
+    try {
+        if (is_file($file)) {
+            return null;
+        }
+        db()->exec('VACUUM INTO ' . db()->quote($file)); // copia consistente aunque haya visitas escribiendo
+        $all = glob($dir . '/estadisticas-*.sqlite') ?: [];
+        sort($all);
+        foreach (array_slice($all, 0, max(0, count($all) - BACKUP_KEEP)) as $old) {
+            @unlink($old);
+        }
+        return $file;
+    } catch (Throwable $err) {
+        error_log('respaldo mensual: ' . $err->getMessage());
+        return null;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/** Copias mensuales disponibles, de la más reciente a la más antigua. */
+function list_backups(): array
+{
+    $files = glob(backups_dir() . '/estadisticas-*.sqlite') ?: [];
+    rsort($files);
+    return array_map(static fn ($f) => [
+        'month' => substr(basename($f, '.sqlite'), strlen('estadisticas-')),
+        'size' => filesize($f),
+        'path' => $f,
+    ], $files);
+}
+
+/** Recuerda cuándo se descargó un respaldo por última vez (para el recordatorio del panel). */
+function mark_backup_downloaded(): void
+{
+    @file_put_contents(__DIR__ . '/data/ultimo-respaldo-descargado.txt', (string) time());
+}
+
+function last_backup_download(): ?int
+{
+    $file = __DIR__ . '/data/ultimo-respaldo-descargado.txt';
+    return is_file($file) ? (int) file_get_contents($file) : null;
+}

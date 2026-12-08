@@ -45,16 +45,34 @@ if ($config && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $loggedIn = !empty($_SESSION['stats_ok']);
 
-// Respaldo: descarga una copia consistente de la base de datos (solo con sesión iniciada).
+// Respaldos (solo con sesión iniciada):
+//   ?respaldo=1        → copia de este momento
+//   ?respaldo=AAAA-MM  → una de las copias mensuales automáticas
 if ($config && $loggedIn && isset($_GET['respaldo'])) {
-    $tmp = tempnam(sys_get_temp_dir(), 'stats');
-    @unlink($tmp);
-    db()->exec('VACUUM INTO ' . db()->quote($tmp)); // copia segura aunque haya visitas escribiendo
+    $month = (string) $_GET['respaldo'];
+    if (preg_match('/^\d{4}-\d{2}$/', $month)) {
+        $file = backups_dir() . "/estadisticas-{$month}.sqlite";
+        if (!is_file($file)) {
+            http_response_code(404);
+            exit('Ese respaldo no existe.');
+        }
+        $name = "estadisticas-{$month}.sqlite";
+        $tmp = null;
+    } else {
+        $tmp = tempnam(sys_get_temp_dir(), 'stats');
+        @unlink($tmp);
+        db()->exec('VACUUM INTO ' . db()->quote($tmp)); // copia segura aunque haya visitas escribiendo
+        $file = $tmp;
+        $name = 'estadisticas-' . date('Y-m-d') . '.sqlite';
+    }
+    mark_backup_downloaded();
     header('Content-Type: application/vnd.sqlite3');
-    header('Content-Disposition: attachment; filename="estadisticas-' . date('Y-m-d') . '.sqlite"');
-    header('Content-Length: ' . filesize($tmp));
-    readfile($tmp);
-    unlink($tmp);
+    header('Content-Disposition: attachment; filename="' . $name . '"');
+    header('Content-Length: ' . filesize($file));
+    readfile($file);
+    if ($tmp) {
+        unlink($tmp);
+    }
     exit;
 }
 
@@ -67,6 +85,11 @@ if (!isset($ranges[$range])) {
 
 if ($config && $loggedIn) {
     $pdo = db();
+    ensure_monthly_backup();
+    $backups = list_backups();
+    $lastDownload = last_backup_download();
+    $daysSinceDownload = $lastDownload ? (int) floor((time() - $lastDownload) / 86400) : null;
+    $needsBackup = $daysSinceDownload === null || $daysSinceDownload >= 30;
     $today = date('Y-m-d');
     $from = date('Y-m-d', strtotime("-" . ($range - 1) . " days"));
 
@@ -161,6 +184,7 @@ $templateNames = [
     'paypal' => 'PayPal', 'mercadopago' => 'Mercado Pago',
 ];
 $fmt = static fn (int $n): string => number_format($n, 0, '.', ',');
+$shortMonth = static fn (int $m): string => ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][$m] ?? '';
 $shortDate = static function (string $d): string {
     $m = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     [$y, $mo, $da] = explode('-', $d);
@@ -231,6 +255,16 @@ $shortDate = static function (string $d): string {
   .hbar { height: 6px; margin-top: 6px; border-radius: 0 4px 4px 0; background: var(--bar); opacity: .85; }
   .empty { color: var(--muted); margin: 0; }
   .note { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  .backup-alert { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid #fed7aa; border-radius: 12px; background: #fff7ed; color: #431407; }
+  .backup-alert p { margin: 0; flex: 1; }
+  .backup-alert span { font-size: 22px; }
+  .btn-link { padding: 8px 14px; border-radius: 8px; background: var(--bar); color: #fff; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .backups { margin-top: 16px; }
+  .backups__intro { color: var(--muted); margin: 0 0 8px; }
+  .backups__muted { color: var(--muted); font-size: 13px; }
+  .backups a { color: var(--bar); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .backup-alert { background: #2a1708; border-color: #7c2d12; color: #fed7aa; } }
+  @media (max-width: 600px) { .backup-alert { flex-wrap: wrap; } }
 
   .login { max-width: 360px; margin: 12vh auto 0; }
   .login form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
@@ -271,6 +305,19 @@ $shortDate = static function (string $d): string {
     <a class="link" href="?respaldo=1">Descargar respaldo</a>
     <a class="link" href="?salir=1">Cerrar sesión</a>
   </header>
+
+  <?php if ($needsBackup): ?>
+    <div class="backup-alert" role="status">
+      <span aria-hidden="true">💾</span>
+      <p>
+        <?= $daysSinceDownload === null
+            ? '<b>Aún no has descargado un respaldo de tus estadísticas.</b>'
+            : '<b>Hace ' . $daysSinceDownload . ' días que no descargas un respaldo.</b>' ?>
+        Guárdalo en tu computadora o en Drive por si algo le pasa al servidor.
+      </p>
+      <a class="btn-link" href="?respaldo=1">Descargar respaldo</a>
+    </div>
+  <?php endif; ?>
 
   <section class="tiles">
     <?php foreach ($tiles as [$label, $value, $sub]): ?>
@@ -350,6 +397,29 @@ $shortDate = static function (string $d): string {
       </section>
     <?php endforeach; ?>
   </div>
+
+  <section class="card backups">
+    <h2>Respaldos</h2>
+    <p class="backups__intro">
+      Cada mes se guarda sola una copia en el servidor (se conservan las últimas <?= BACKUP_KEEP ?>).
+      Descarga una de vez en cuando para tener tu propia copia fuera del servidor.
+      <?= $lastDownload ? 'Última descarga: ' . e(date('d/m/Y', $lastDownload)) . '.' : '' ?>
+    </p>
+    <table>
+      <tbody>
+        <tr>
+          <td><b>Ahora mismo</b> <span class="backups__muted">· copia al momento</span></td>
+          <td class="num"><a href="?respaldo=1">Descargar</a></td>
+        </tr>
+        <?php foreach ($backups as $bk): [$y, $m] = explode('-', $bk['month']); ?>
+          <tr>
+            <td><?= e($shortMonth((int) $m) . ' ' . $y) ?> <span class="backups__muted">· <?= e(number_format($bk['size'] / 1024, 0)) ?> KB</span></td>
+            <td class="num"><a href="?respaldo=<?= e($bk['month']) ?>">Descargar</a></td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </section>
 
   <p class="note">
     Datos anónimos: no se guardan IPs ni información personal. Un "visitante" es un navegador

@@ -80,6 +80,9 @@ try {
         $insert->execute([$now, date('Y-m-d', $now), $event, $detail ?: null, $path, $visitor, $referrer, $device]);
     }
     $pdo->exec('COMMIT');
+
+    // Copia automática del mes (solo la primera visita de cada mes hace el trabajo).
+    ensure_monthly_backup();
 } catch (Throwable $err) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
