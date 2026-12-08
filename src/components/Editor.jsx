@@ -28,6 +28,9 @@ import { findFreeSpot, placeConnected, SIDES, sideFromHandle, sizeOf } from '../
 import { autoLayout } from '../helpers/autoLayout';
 import { buildClip, clipToText, instantiateClip, parseClip, PASTE_OFFSET } from '../helpers/clipboard';
 import { parseDiagramText } from '../helpers/textToDiagram';
+import { exportSvg } from '../helpers/svgExport';
+import { buildShareUrl, decodeDiagram, sharedFromHash } from '../helpers/share';
+import { showShareDialog } from './shareDialog';
 import { confirmDialog, errorDialog, toast } from '../helpers/dialogs';
 import { track } from '../helpers/analytics';
 import {
@@ -35,6 +38,7 @@ import {
     exportJson,
     exportPdf,
     exportPng,
+    fileNameFor,
     getFileHash,
     loadSaved,
     readJsonFile,
@@ -395,12 +399,6 @@ export const Editor = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const onClear = async () => {
-        if (await confirmReplace('¿Empezar un diagrama nuevo?')) {
-            replaceDiagram({ nodes: [], edges: [] });
-            track('new_diagram');
-        }
-    };
 
     const onImport = async (file) => {
         let data;
@@ -435,16 +433,56 @@ export const Editor = () => {
             // Siempre con fondo blanco, aunque el editor esté en modo oscuro.
             await withLightTheme(async () => {
                 if (format === 'pdf') await exportPdf(rf.getNodes());
+                else if (format === 'svg') exportSvg(rf.getNodes(), rf.getEdges(), fileNameFor(rf.getNodes()).replace(/\.json$/, '.svg'));
                 else await exportPng(rf.getNodes());
             });
-            toast(format === 'pdf' ? 'PDF descargado' : 'Imagen descargada');
-            track(format === 'pdf' ? 'export_pdf' : 'export_png');
+            toast({ pdf: 'PDF descargado', svg: 'SVG descargado', png: 'Imagen descargada' }[format]);
+            track(`export_${format}`);
         } catch (err) {
             errorDialog(`No se pudo exportar el ${format.toUpperCase()}`, err.message);
         }
     };
-    const onExportPng = () => exportAs('png');
-    const onExportPdf = () => exportAs('pdf');
+    // ---------- Compartir por enlace ----------
+    const onShare = async () => {
+        const current = rf.getNodes();
+        if (current.length === 0) {
+            errorDialog('No hay nada que compartir', 'Agrega al menos un nodo al diagrama.');
+            return;
+        }
+        const url = await buildShareUrl(current, rf.getEdges());
+        track('share_link');
+        const result = await showShareDialog(url);
+        if (result.isConfirmed) toast('Enlace copiado. Pégalo en WhatsApp, correo o donde quieras.');
+    };
+
+    // Abrir un diagrama que llegó por enlace (al cargar la página o si cambia el # con el editor abierto).
+    const openShared = async () => {
+        const encoded = sharedFromHash();
+        if (!encoded) return;
+        window.history.replaceState({}, '', '/editor');
+        let data;
+        try {
+            data = await decodeDiagram(encoded);
+        } catch (err) {
+            errorDialog('No se pudo abrir el enlace', `${err.message} Pide a quien te lo envió que lo comparta de nuevo.`);
+            return;
+        }
+        if (!(await confirmReplace('¿Abrir el diagrama que te compartieron?'))) return;
+        replaceDiagram(data);
+        toast('Diagrama compartido abierto. Usa «Guardar archivo» para conservarlo.');
+        track('share_open');
+    };
+    const sharedChecked = useRef(false);
+    useEffect(() => {
+        if (!sharedChecked.current) {
+            sharedChecked.current = true;
+            openShared();
+        }
+        const onHash = () => openShared();
+        window.addEventListener('hashchange', onHash);
+        return () => window.removeEventListener('hashchange', onHash);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const onExportJson = () => {
         if (rf.getNodes().length === 0) {
@@ -556,9 +594,8 @@ export const Editor = () => {
                     onOpenText={() => setTextOpen(true)}
                     onAutoLayout={onAutoLayout}
                     hasNodes={nodes.length > 0}
-                    onClear={onClear}
-                    onExportPng={onExportPng}
-                    onExportPdf={onExportPdf}
+                    onExport={exportAs}
+                    onShare={onShare}
                     onExportJson={onExportJson}
                     unsaved={unsaved}
                     theme={theme}

@@ -46,7 +46,7 @@ const visitorId = () => {
 
 /**
  * Registra un evento. Nunca lanza errores ni bloquea la interfaz.
- * @param {'page_view'|'template'|'new_diagram'|'export_png'|'export_pdf'|'export_json'|'import_json'|'donate_click'|'text_diagram'|'auto_layout'} event
+ * @param {'page_view'|'template'|'new_diagram'|'export_png'|'export_pdf'|'export_svg'|'share_link'|'share_open'|'export_json'|'import_json'|'donate_click'|'text_diagram'|'auto_layout'} event
  * @param {string} [detail] p. ej. el nombre de la plantilla o el método de donación
  */
 export const track = (event, detail) => {

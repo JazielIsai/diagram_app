@@ -3,6 +3,7 @@ import { SHAPES } from '../helpers/shapes';
 import { Link } from '../router';
 import { DonateButton } from './DonateButton';
 import { GuideLink } from './SaveNotice';
+import { DownloadMenu } from './DownloadMenu';
 
 const ShapeIcon = ({ shape }) => {
     const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 };
@@ -27,9 +28,8 @@ export const Toolbar = ({
     onOpenText,
     onAutoLayout,
     hasNodes,
-    onClear,
-    onExportPng,
-    onExportPdf,
+    onExport,
+    onShare,
     onExportJson,
     onImport,
     unsaved,
@@ -95,10 +95,9 @@ export const Toolbar = ({
             </div>
 
             <div className="toolbar__group toolbar__group--end">
-                <button className="btn" onClick={onOpenTemplates} title="Empezar desde una plantilla">
+                <button className="btn" onClick={onOpenTemplates} title="Empezar desde una plantilla o un lienzo en blanco">
                     Plantillas
                 </button>
-                <button className="btn" onClick={onClear} title="Empezar un diagrama vacío">Nuevo</button>
                 <button className="btn" onClick={() => fileRef.current?.click()} title="Abrir un diagrama que guardaste antes (.json)">
                     Abrir archivo
                 </button>
@@ -110,8 +109,10 @@ export const Toolbar = ({
                     {unsaved && <span className="btn__dot" aria-hidden />}
                     Guardar archivo
                 </button>
-                <button className="btn btn--primary" onClick={onExportPng} title="Descargar imagen PNG">⤓ PNG</button>
-                <button className="btn btn--primary-outline" onClick={onExportPdf} title="Descargar PDF tamaño carta, listo para imprimir">⤓ PDF</button>
+                <DownloadMenu onExport={onExport} />
+                <button className="btn btn--primary-outline" onClick={onShare} title="Crear un enlace para compartir una copia de tu diagrama">
+                    ↗ Compartir
+                </button>
                 <button
                     className="btn btn--icon"
                     onClick={onToggleTheme}

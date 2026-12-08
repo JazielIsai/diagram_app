@@ -589,3 +589,59 @@ html[data-theme="dark"] .react-flow {
   --xy-controls-button-color: var(--text);
   --xy-controls-button-border-color: var(--border);
 }
+
+/* Menú de descarga */
+.menu {
+  position: fixed;
+  z-index: 200;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menu__item:hover, .menu__item:focus-visible { background: var(--hover); outline: none; }
+.menu__item span:last-child { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.menu__item small { color: var(--muted); font-size: 12px; }
+.menu__badge {
+  flex-shrink: 0;
+  width: 40px;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.menu__note { margin: 4px 8px 6px; font-size: 12px; color: var(--muted); }
+
+/* Ventana de compartir */
+.share-dialog { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.share-dialog p { margin: 0; color: var(--text-2); font-size: 14px; }
+.share-dialog__input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.share-dialog small { color: var(--muted); font-size: 12px; }
+.share-dialog__warn { padding: 10px 12px; border-radius: 8px; background: #fff7ed; color: #9a3412 !important; }
+html[data-theme="dark"] .share-dialog__warn { background: #2a1708; color: #fdba74 !important; }
